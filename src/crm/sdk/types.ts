@@ -142,6 +142,8 @@ export interface CrmConversation {
   status: ConversationStatus;
   lastMessage: string;
   lastMessageAt: string; // ISO
+  /** Última mensagem recebida do contato (janela de 24 h do WhatsApp oficial). */
+  lastInboundAt?: string | null;
   unread: number;
   primaryTag: string | null;
   interest: string | null;

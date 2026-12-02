@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCrmContext } from "../provider/CrmProvider";
@@ -118,6 +119,16 @@ export function janela24h(ultimaEntradaEm: string | null, agora = Date.now()) {
   const fim = new Date(new Date(ultimaEntradaEm).getTime() + DIA);
   const restante = Math.round((fim.getTime() - agora) / 60000);
   return { aberta: restante > 0, restanteMin: Math.max(0, restante), fechaEm: fim };
+}
+
+/** Recalcula a janela a cada 30 s (o "fecha em" anda sozinho na tela). */
+export function useJanela24h(ultimaEntradaEm: string | null) {
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setAgora(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return janela24h(ultimaEntradaEm, agora);
 }
 
 export function tempoDeEspera(iso: string, agora = Date.now()) {

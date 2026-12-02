@@ -24,6 +24,8 @@ import { AtendimentoBar } from "./AtendimentoBar";
 import { TagPopover } from "./TagPopover";
 import { MessageTimeline } from "./MessageTimeline";
 import { MessageComposer } from "./MessageComposer";
+import { FaixaJanela, JanelaFechada } from "./JanelaWhatsApp";
+import { useJanela24h } from "../services/ativacao";
 import { MediaAttachment } from "./MediaAttachment";
 import { ScheduleDialog } from "./ScheduleDialog";
 import { useMessages } from "../services/conversations";
@@ -76,7 +78,11 @@ interface Props {
 }
 
 export function ConversationPanel({ conversation, onBack }: Props) {
-  const { manifest, activeConnection } = useCrmContext();
+  const { manifest, activeConnection, connections } = useCrmContext();
+  // Janela de 24 h: só nas conexões oficiais (WhatsApp pela Zernio). As não
+  // oficiais seguem como sempre, sem faixa e sem bloqueio.
+  const conexaoDaConversa = connections.find((c) => c.id === conversation?.connectionId) ?? activeConnection;
+  const oficial = conexaoDaConversa?.provider === "zernio" && (conexaoDaConversa?.channel ?? "whatsapp") === "whatsapp";
   const { data: fichasQuadro } = useAtivacaoLista();
   const [copilotoOpen, setCopilotoOpen] = useState(false);
   const sendText = useSendMessage();
@@ -135,6 +141,15 @@ export function ConversationPanel({ conversation, onBack }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation?.id]);
   const messages = useMemo(() => [...base, ...extra], [base, extra]);
+  // última mensagem recebida: a da tela (mais nova) ou a gravada na conversa
+  const ultimaEntradaEm = useMemo(() => {
+    const daTela = [...messages].reverse().find((m) => m.direction === "in")?.createdAt ?? null;
+    const doBanco = conversation?.lastInboundAt ?? null;
+    if (!daTela) return doBanco;
+    if (!doBanco) return daTela;
+    return new Date(daTela) > new Date(doBanco) ? daTela : doBanco;
+  }, [messages, conversation?.lastInboundAt]);
+  const janela = useJanela24h(ultimaEntradaEm);
   const mediaMessages = useMemo(
     () => messages.filter((message) => message.type !== "text"),
     [messages],
@@ -354,6 +369,7 @@ export function ConversationPanel({ conversation, onBack }: Props) {
         }
       />
       {!isDemoMode() && <AtendimentoBar conversation={conversation} />}
+      {!isDemoMode() && oficial && tab === "conversa" && <FaixaJanela ultimaEntradaEm={ultimaEntradaEm} />}
 
       {tab !== "conversa" && (
         <div className="flex items-center gap-1 overflow-x-auto border-b border-border bg-card px-3 py-2">
@@ -525,6 +541,9 @@ export function ConversationPanel({ conversation, onBack }: Props) {
               if (m.type === "text" && m.content) void handleSend(m.content);
             }}
           />
+          {oficial && !janela.aberta ? (
+            <JanelaFechada />
+          ) : (
           <MessageComposer
             onSend={handleSend}
             onSendAudio={handleSendAudio}
@@ -534,6 +553,7 @@ export function ConversationPanel({ conversation, onBack }: Props) {
             insert={insert}
             contactName={conversation.contact.name}
           />
+          )}
         </>
       )}
 
