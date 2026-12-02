@@ -155,15 +155,19 @@ export function useCrmRealtime() {
     let religar: ReturnType<typeof setTimeout> | null = null;
     const assinar = () => {
       if (!ativo) return;
-      if (ch) supabase.removeChannel(ch);
-      ch = supabase
+      // Tirar o canal antigo dispara "CLOSED" nele: o aviso tem de ser ignorado,
+      // senão vira um laço de religar (e recarregar a lista) a cada segundo.
+      const antigo = ch;
+      ch = null;
+      if (antigo) void supabase.removeChannel(antigo);
+      const este = supabase
         .channel(`crm-${organizationId}-${Date.now()}`)
         .on("postgres_changes", { event: "*", schema: "public", table: "conversations", filter: `organization_id=eq.${organizationId}` },
           () => agendar(false))
         .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: `organization_id=eq.${organizationId}` },
           () => agendar(true))
         .subscribe((status) => {
-          if (!ativo) return;
+          if (!ativo || ch !== este) return; // aviso de um canal que já foi trocado
           if (status === "SUBSCRIBED") {
             // religou depois de cair: busca o que chegou nesse meio tempo
             if (tentativa > 0) recarregar(true);
@@ -175,6 +179,7 @@ export function useCrmRealtime() {
             religar = setTimeout(() => { religar = null; assinar(); }, espera);
           }
         });
+      ch = este;
     };
     assinar();
 
@@ -184,7 +189,9 @@ export function useCrmRealtime() {
       if (Date.now() - ultimaVolta < 3000) return;
       ultimaVolta = Date.now();
       recarregar(true);
-      if (tentativa > 0 || !ch || ch.state !== "joined") { tentativa = Math.max(tentativa, 1); assinar(); }
+      // só religa se o canal caiu de verdade (não enquanto ainda está entrando)
+      const caido = !ch || ch.state === "closed" || ch.state === "errored";
+      if (caido && !religar) { tentativa = Math.max(tentativa, 1); assinar(); }
     };
     document.addEventListener("visibilitychange", aoVoltar);
     window.addEventListener("focus", aoVoltar);
@@ -197,7 +204,9 @@ export function useCrmRealtime() {
       document.removeEventListener("visibilitychange", aoVoltar);
       window.removeEventListener("focus", aoVoltar);
       window.removeEventListener("online", aoVoltar);
-      if (ch) supabase.removeChannel(ch);
+      const ultimo = ch;
+      ch = null;
+      if (ultimo) void supabase.removeChannel(ultimo);
     };
   }, [organizationId, qc]);
 }
