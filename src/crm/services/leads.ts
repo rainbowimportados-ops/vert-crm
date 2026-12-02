@@ -11,6 +11,7 @@ export interface CrmLeadRow {
   temperature: string | null;
   source: string | null;
   intent: string | null;
+  utm: Record<string, unknown> | null;
   entry_page: string | null;
   estimated_value: number | null;
   created_at: string;
@@ -43,7 +44,7 @@ export function useLeadsList(status: string) {
       const conexoes = await conexoesDoMesmoNumero(organizationId!, activeConnectionId!);
       let query = supabase
         .from("crm_leads")
-        .select("id, status, temperature, source, intent, entry_page, estimated_value, created_at, contact:crm_contacts(id, name, phone, patient_id)")
+        .select("id, status, temperature, source, intent, utm, entry_page, estimated_value, created_at, contact:crm_contacts(id, name, phone, patient_id)")
         .eq("organization_id", organizationId)
         .in("connection_id", conexoes)
         .order("created_at", { ascending: false })

@@ -21,17 +21,39 @@ export function nomeDaEtapa(status: string | null | undefined): string {
   return ETAPAS.find((e) => e.key === etapaDe(status))!.label;
 }
 
-export type OrigemLead = "landing" | "digital_card" | "manual" | "whatsapp";
+export type OrigemLead = "google_ads" | "meta_ads" | "landing" | "digital_card" | "manual" | "whatsapp";
 
 export const ORIGENS: { key: OrigemLead; label: string }[] = [
+  { key: "google_ads", label: "Google Ads" },
+  { key: "meta_ads", label: "Anúncio Meta" },
   { key: "landing", label: "Landing page" },
   { key: "digital_card", label: "Cartão digital" },
   { key: "manual", label: "Cadastro manual" },
   { key: "whatsapp", label: "WhatsApp direto" },
 ];
 
-/** Origem a partir de crm_leads.source. Sem lead = a pessoa chamou direto no WhatsApp. */
-export function origemDe(source: string | null | undefined, temLead: boolean): OrigemLead {
+const CLIQUE_GOOGLE = ["gclid", "gad_source", "gbraid", "wbraid"];
+const MIDIA_PAGA = ["cpc", "paid", "paid_social", "ads", "ppc"];
+const FONTE_META = ["facebook_ads", "meta_ads", "fb_ads", "meta"];
+
+/**
+ * Origem a partir de crm_leads.source e crm_leads.utm (a mesma regra de
+ * crm_origem_lead no banco). Sem lead = a pessoa chamou direto no WhatsApp.
+ */
+export function origemDe(
+  source: string | null | undefined,
+  temLead: boolean,
+  utm?: Record<string, unknown> | null,
+): OrigemLead {
+  const u = utm ?? {};
+  const txt = (k: string) => String(u[k] ?? "").toLowerCase();
+  if (temLead && CLIQUE_GOOGLE.some((k) => k in u)) return "google_ads";
+  if (
+    temLead &&
+    (source === "anuncio:meta" || "ctwa_clid" in u || "fbclid" in u || MIDIA_PAGA.includes(txt("utm_medium")) || FONTE_META.includes(txt("utm_source")))
+  ) {
+    return "meta_ads";
+  }
   if (!temLead || (source ?? "").toLowerCase() === "whatsapp") return "whatsapp";
   if (source === "site:landing") return "landing";
   if (source === "site:digital_card") return "digital_card";

@@ -38,7 +38,7 @@ export function LeadsPanel({ onOpen }: { onOpen: (conversation: CrmConversation)
 
   const rows = useMemo(() => (leads ?? []).filter((lead) => {
     const searchable = `${lead.contact?.name ?? ""} ${lead.contact?.phone ?? ""} ${lead.intent ?? ""}`.toLowerCase();
-    return searchable.includes(search.toLowerCase()) && (!origem || origemDe(lead.source, true) === origem);
+    return searchable.includes(search.toLowerCase()) && (!origem || origemDe(lead.source, true, lead.utm) === origem);
   }), [leads, search, origem]);
 
   const porEtapa = useMemo(() => {
@@ -62,7 +62,7 @@ export function LeadsPanel({ onOpen }: { onOpen: (conversation: CrmConversation)
 
   const origemCounts = useMemo(() => {
     const out = Object.fromEntries(ORIGENS.map((o) => [o.key, 0])) as Record<OrigemLead, number>;
-    (leads ?? []).forEach((l) => { out[origemDe(l.source, true)] += 1; });
+    (leads ?? []).forEach((l) => { out[origemDe(l.source, true, l.utm)] += 1; });
     return out;
   }, [leads]);
 
@@ -141,7 +141,7 @@ export function LeadsPanel({ onOpen }: { onOpen: (conversation: CrmConversation)
                   {porEtapa[etapa.key].length === 0 ? (
                     <p className="px-2 py-6 text-center text-xs text-muted-foreground">Nenhum lead</p>
                   ) : porEtapa[etapa.key].map((lead) => {
-                    const origemLead = origemDe(lead.source, true);
+                    const origemLead = origemDe(lead.source, true, lead.utm);
                     const busy = busyId === lead.id;
                     return (
                       <article key={lead.id} className="rounded-lg border border-border bg-white p-3 shadow-sm">

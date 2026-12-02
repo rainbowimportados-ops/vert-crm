@@ -23,7 +23,7 @@ export function matchesFilter(c: CrmConversation, filter: InboxFilterKey, userId
   }
 }
 
-interface LeadResumo { id: string; status: string | null; source: string | null }
+interface LeadResumo { id: string; status: string | null; source: string | null; utm?: Record<string, unknown> | null }
 
 function mapRow(
   r: any,
@@ -60,7 +60,7 @@ function mapRow(
     assigneeName: r.assignee_id ? (users?.[r.assignee_id] ?? "Responsável") : null,
     leadId: lead?.id ?? null,
     leadStage: lead ? etapaDe(lead.status) : null,
-    leadOrigin: origemDe(lead?.source, !!lead),
+    leadOrigin: origemDe(lead?.source, !!lead, lead?.utm),
     priority: r.priority ?? null,
     isNewLead: !!r.is_new_lead,
     isPatient: !!contact.patient_id,
@@ -81,7 +81,7 @@ async function fetchConversations(orgId: string, connectionId: string): Promise<
     supabase.from("contact_tags").select("contact_id, tag:tags(id, label, color, source)").eq("organization_id", orgId).limit(5000),
     supabase
       .from("crm_leads")
-      .select("id, contact_id, status, source, created_at")
+      .select("id, contact_id, status, source, utm, created_at")
       .eq("organization_id", orgId)
       .eq("connection_id", connectionId)
       .order("created_at", { ascending: false })
@@ -93,7 +93,7 @@ async function fetchConversations(orgId: string, connectionId: string): Promise<
   const leadsByContact: Record<string, LeadResumo> = {};
   (leadsRes.data ?? []).forEach((l) => {
     if (l.contact_id && !leadsByContact[l.contact_id]) {
-      leadsByContact[l.contact_id] = { id: l.id, status: l.status, source: l.source };
+      leadsByContact[l.contact_id] = { id: l.id, status: l.status, source: l.source, utm: (l.utm ?? null) as Record<string, unknown> | null };
     }
   });
   const users: Record<string, string> = {};

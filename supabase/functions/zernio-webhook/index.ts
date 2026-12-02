@@ -3,6 +3,8 @@
 // Eventos tratados:
 //   message.received / message.sent -> crm_ingest_zernio (contato, conversa, mensagem)
 //   message.delivered / message.read / message.failed -> crm_zernio_status
+//   message.received (com anúncio) / conversation.started -> crm_zernio_anuncio
+//     (anúncio da Meta "clique para o WhatsApp": origem Meta Ads no CRM)
 //
 // Segurança: toda entrega vem assinada em X-Zernio-Signature (HMAC-SHA256 do
 // corpo bruto com o segredo do webhook, que fica no Vault do banco ou em
@@ -129,6 +131,46 @@ async function guardarAnexo(db: SupabaseClient, orgId: string, messageId: string
   }
 }
 
+// Anúncio da Meta "clique para o WhatsApp": a Zernio manda o anúncio em
+// metadata.ad e o objeto da Meta em metadata.referral (message.received), ou
+// em conversation.metadata / adAttribution (conversation.started).
+function extrairAnuncio(evento: Json): Json | null {
+  const conv: Json = evento.conversation ?? {};
+  const meta: Json = { ...(conv.metadata ?? {}), ...(evento.metadata ?? {}), ...(evento.message?.metadata ?? {}) };
+  const ad: Json = meta.ad ?? conv.adAttribution ?? evento.adAttribution ?? {};
+  const ref: Json = meta.referral ?? evento.message?.referral ?? {};
+  const clid = meta.ctwa_clid ?? ref.ctwa_clid ?? ad.ctwaClid ?? null;
+  const adId = ad.adId ?? meta.ctwa_source_id ?? ref.source_id ?? null;
+  const tipo = meta.ctwa_source_type ?? ref.source_type ?? (clid ? "ad" : null);
+  if (!clid && !(adId && tipo === "ad")) return null;
+  const limpo: Json = {
+    ctwa_clid: clid,
+    ad_id: adId,
+    ad_name: ad.synced ? ad.name : null,
+    adset_id: ad.adSetId ?? null,
+    adset_name: ad.adSetName ?? null,
+    campaign_id: ad.campaignId ?? null,
+    campaign_name: ad.campaignName ?? null,
+    headline: meta.ctwa_headline ?? ref.headline ?? (ad.synced ? null : ad.name) ?? null,
+    source_url: meta.ctwa_source_url ?? ref.source_url ?? null,
+    capturado_em: meta.ctwa_captured_at ?? evento.timestamp ?? new Date().toISOString(),
+  };
+  return Object.fromEntries(Object.entries(limpo).filter(([, v]) => v !== null && v !== undefined && v !== ""));
+}
+
+async function gravarAnuncio(db: SupabaseClient, evento: Json, conn: Json, participante: string | null) {
+  const anuncio = extrairAnuncio(evento);
+  if (!anuncio) return;
+  const conv: Json = evento.conversation ?? {};
+  const { error } = await db.rpc("crm_zernio_anuncio", {
+    _connection: conn.id,
+    _provider_conv_id: conv.id ?? evento.message?.conversationId ?? null,
+    _participant_id: participante ?? conv.participantId ?? null,
+    _anuncio: anuncio,
+  });
+  if (error) console.error("zernio-webhook anuncio falhou", { error: error.message });
+}
+
 async function tratarMensagem(db: SupabaseClient, evento: Json, conn: Json) {
   const m: Json = evento.message ?? {};
   const conv: Json = evento.conversation ?? {};
@@ -180,6 +222,7 @@ async function tratarMensagem(db: SupabaseClient, evento: Json, conn: Json) {
     _media_url: null,
   });
   if (error) throw error;
+  if (direction === "in") await gravarAnuncio(db, evento, conn, participante);
   if (msgId && anexo?.url && tipo !== "text") {
     await guardarAnexo(db, conn.organization_id, msgId as string, anexo, tipo, conn.channel);
   }
@@ -213,6 +256,11 @@ async function processar(db: SupabaseClient, evento: Json) {
 
   if (tipo === "message.received" || tipo === "message.sent") {
     await tratarMensagem(db, evento, conn);
+    return;
+  }
+
+  if (tipo === "conversation.started") {
+    await gravarAnuncio(db, evento, conn, null);
     return;
   }
 
