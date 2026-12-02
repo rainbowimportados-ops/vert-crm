@@ -13,6 +13,7 @@ import { zodOutputFormat } from "npm:@anthropic-ai/sdk@1.13.0/helpers/zod";
 import { z } from "npm:zod@4.6.7";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SKILL_VERT_CLOSER } from "./skill.ts";
+import { comLimite, estimar, LimiteAtingido, usoClaude } from "../_shared/gastos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -95,6 +96,7 @@ const SISTEMA = [
   { type: "text" as const, text: SISTEMA_CRM },
   { type: "text" as const, text: SKILL_VERT_CLOSER, cache_control: { type: "ephemeral" as const } },
 ];
+const TAMANHO_SISTEMA = SISTEMA_CRM.length + SKILL_VERT_CLOSER.length;
 
 type Db = ReturnType<typeof createClient>;
 
@@ -164,7 +166,10 @@ async function resumir(db: Db, client: Anthropic, ids: unknown) {
         if (!ctx || !ctx.ultimaEm) continue; // sem acesso ou sem mensagens
         const anterior = base.get(id);
         if (anterior && new Date(anterior).getTime() >= new Date(ctx.ultimaEm).getTime()) continue; // ainda vale
-        const response = await client.messages.parse({
+        const response = await comLimite({
+          org: ctx.organizationId, servico: "claude", funcao: "crm-ativacao:resumir", modelo: MODELO,
+          estimado: estimar(MODELO, TAMANHO_SISTEMA + ctx.contexto.length + 1500, 2000),
+        }, () => client.messages.parse({
           model: MODELO,
           max_tokens: 2000,
           output_config: { effort: "low", format: zodOutputFormat(ResumoSchema) },
@@ -179,7 +184,7 @@ Para o cartão desta conversa no quadro de follow-up da recepção, responda com
 - etiquetas: de 0 a 3 etiquetas curtas, minúsculas, só destas quando se aplicarem: "mais perto de fechar", "risco de perda", "risco de reclamação", "lead novo", "negociando valor", "agendada", "remarcar", "ouvir áudio", "manutenção", "lentes em resina", "clareamento", "baixa prioridade".
 - valor: o valor em jogo citado na conversa (ex.: "R$ 5.100" ou "pede R$ 500 em R$ 800"); string vazia se não houver.`,
           }],
-        });
+        }), (r) => usoClaude(r, MODELO));
         if (response.stop_reason === "refusal" || !response.parsed_output) continue;
         const r = response.parsed_output;
         const linha = {
@@ -196,6 +201,7 @@ Para o cartão desta conversa no quadro de follow-up da recepção, responda com
         if (error) console.error("crm-ativacao resumo", { id, error: error.message });
         else resultados[id] = linha;
       } catch (e) {
+        if (e instanceof LimiteAtingido) { erro = e.message; fila.length = 0; return; }
         if (e instanceof Anthropic.RateLimitError) { erro = "Muitos pedidos seguidos; espere um pouco."; fila.length = 0; return; }
         if (e instanceof Anthropic.AuthenticationError) { erro = "A chave do Claude não foi aceita."; fila.length = 0; return; }
         console.error("crm-ativacao resumo", { id, error: String((e as any)?.message ?? e) });
@@ -237,7 +243,10 @@ Deno.serve(async (req) => {
 
   try {
     if (acao === "caminhos") {
-      const response = await client.messages.parse({
+      const response = await comLimite({
+        org: ctx.organizationId, servico: "claude", funcao: "crm-ativacao:caminhos", modelo: MODELO,
+        estimado: estimar(MODELO, TAMANHO_SISTEMA + contexto.length + 4000, 6000),
+      }, () => client.messages.parse({
         model: MODELO,
         max_tokens: 6000,
         // effort baixo: a recepção espera a resposta com a ficha aberta
@@ -262,7 +271,7 @@ Responda com:
 - pendencias: dados faltantes ou a validar antes de agir (lista curta, pode ficar vazia);
 - caminhos: de 2 a 3 caminhos realmente diferentes (ex.: descobrir a condição antes de falar de preço; manter o valor e facilitar o pagamento; ajustar o pacote; adiar com data marcada). Em cada um: titulo curto; quando (o que fazer e por que faz sentido, 1-2 frases); perguntas (1 ou 2 perguntas-gancho); fechamento (a frase de fechamento condicional ou a CTA); risco (1 frase); tipo (ativacao, confirmacao ou negociacao); instrucao (instrução objetiva para escrever a mensagem desse caminho).`,
         }],
-      });
+      }), (r) => usoClaude(r, MODELO));
       if (response.stop_reason === "refusal") return json({ error: "O Claude não quis responder a este pedido." }, 200);
       if (!response.parsed_output) return json({ error: "Resposta fora do formato. Tente de novo." }, 200);
       const out = response.parsed_output;
@@ -274,7 +283,10 @@ Responda com:
     const extra = typeof body.extra === "string" ? body.extra.slice(0, 600).trim() : "";
     const assina = typeof body.assina === "string" && body.assina.trim() ? body.assina.trim().slice(0, 40) : "equipe do Instituto Vert";
     const primeiro = nome ? nome.split(" ")[0] : "";
-    const response = await client.beta.messages.create({
+    const response = await comLimite({
+      org: ctx.organizationId, servico: "claude", funcao: "crm-ativacao:escrever", modelo: MODELO,
+      estimado: estimar(MODELO, TAMANHO_SISTEMA + contexto.length + (roteiros[tipo]?.length ?? 0) + 2000, 4000),
+    }, () => client.beta.messages.create({
       model: MODELO,
       max_tokens: 4000,
       betas: ["server-side-fallback-2026-07-01"],
@@ -294,12 +306,13 @@ Quem assina: ${assina} (só assine se fizer sentido no tom da conversa).
 Regras: tom natural de recepção, sem cara de robô; 2 a 6 frases curtas; no máximo um emoji (🤎 combina com a marca); não prometa resultado clínico.
 Responda só com o texto da mensagem, sem aspas e sem comentários.`,
       }],
-    });
+    }), (r) => usoClaude(r, MODELO));
     if (response.stop_reason === "refusal") return json({ error: "O Claude não quis escrever esta mensagem." }, 200);
     const texto = response.content.filter((b) => b.type === "text").map((b: any) => b.text).join("").trim();
     if (!texto) return json({ error: "O Claude não devolveu texto. Tente de novo." }, 200);
     return json({ ok: true, texto, modelo: response.model });
   } catch (error) {
+    if (error instanceof LimiteAtingido) return json({ error: error.message, limite: true }, 200);
     if (error instanceof Anthropic.RateLimitError) return json({ error: "Muitos pedidos seguidos; espere um pouco." }, 200);
     if (error instanceof Anthropic.AuthenticationError) return json({ error: "A chave do Claude não foi aceita." }, 200);
     if (error instanceof Anthropic.APIError) {

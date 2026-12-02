@@ -12,6 +12,7 @@
 // Sem OPENAI_API_KEY configurada, sai sem fazer nada.
 // ============================================================
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { comLimite, estimar, usoChat } from "../_shared/gastos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -25,14 +26,22 @@ function json(b: unknown, status = 200) {
   return new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
 }
 
-async function openai(model: string, messages: any[], apiKey: string): Promise<any> {
-  const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, messages, response_format: { type: "json_object" } }),
-  });
-  if (!resp.ok) throw new Error(`OpenAI ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
-  const out = await resp.json();
+// Toda chamada passa pelo limite de gastos da clínica (LimiteAtingido = não chama).
+async function openai(org: string, funcao: string, model: string, messages: any[], apiKey: string): Promise<any> {
+  // imagem (comprovante) conta como ~1.500 tokens de entrada
+  const tamanho = messages.reduce((n, m) => n + (typeof m.content === "string" ? m.content.length : 6000), 0);
+  const out = await comLimite({
+    org, servico: "assistente", funcao: `crm-ai-agent:${funcao}`, modelo: model,
+    estimado: estimar(model, tamanho, 1500),
+  }, async () => {
+    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages, response_format: { type: "json_object" } }),
+    });
+    if (!resp.ok) throw new Error(`OpenAI ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
+    return await resp.json();
+  }, (o) => usoChat(o, model));
   let content = out.choices?.[0]?.message?.content || "{}";
   content = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
   try { return JSON.parse(content); } catch { return {}; }
@@ -113,7 +122,7 @@ Deno.serve(async (req) => {
         const b64 = media?.base64 ?? media?.media ?? null;
         if (b64) {
           const mime = media?.mimetype || "image/jpeg";
-          const ocr = await openai(cfg.model, [{
+          const ocr = await openai(organizationId, "comprovante", cfg.model, [{
             role: "user",
             content: [
               { type: "text", text: 'Esta imagem chegou por WhatsApp numa clínica odontológica. Se for um comprovante de pagamento (PIX, transferência, boleto), extraia os dados. Responda APENAS JSON: {"e_comprovante":true|false,"valor":"R$ ...","pagador":"...","data":"...","instituicao":"...","observacao":"..."}. Se não for comprovante, {"e_comprovante":false}.' },
@@ -157,7 +166,7 @@ Deno.serve(async (req) => {
   // 6) classificar e priorizar
   if (cfg.auto_classify) {
     try {
-      const a = await openai(cfg.model, [{
+      const a = await openai(organizationId, "classificar", cfg.model, [{
         role: "user",
         content: `${contexto}\n\nINSTRUÇÃO: Analise a conversa. Responda APENAS JSON: {"intent":"...","procedure":"(procedimento de interesse ou vazio)","objection":"(principal objeção ou vazio)","interest_level":"frio|morno|quente","urgency":"baixa|media|alta"}`,
       }], OPENAI_API_KEY);
@@ -177,7 +186,7 @@ Deno.serve(async (req) => {
       results.reply = "limite de respostas automáticas atingido nesta conversa";
     } else {
       try {
-        const r = await openai(cfg.model, [{
+        const r = await openai(organizationId, "responder", cfg.model, [{
           role: "user",
           content: `${contexto}\n\nINSTRUÇÃO: Redija a próxima resposta ao contato, curta e cordial, avançando o atendimento (avaliação/agendamento) sem pressionar. Além da resposta, você PODE executar ações no CRM quando fizer sentido:
 - {"tipo":"etiqueta","valor":"<nome de uma etiqueta existente>"} — marcar interesse detectado
