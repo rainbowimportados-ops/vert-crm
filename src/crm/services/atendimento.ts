@@ -31,6 +31,8 @@ export function useUpdateConversation() {
   const qc = useQueryClient();
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: ["crm-conversations", organizationId] });
+    // o banco move o lead no kanban quando o status da conversa muda
+    qc.invalidateQueries({ queryKey: ["crm-leads-list", organizationId] });
   };
 
   return {
