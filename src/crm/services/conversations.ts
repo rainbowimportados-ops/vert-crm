@@ -118,37 +118,85 @@ async function fetchConversations(orgId: string, connectionId: string): Promise<
   return lista;
 }
 
-/** Assina Realtime de conversas/mensagens da organização e invalida as queries. */
+/**
+ * Assina Realtime de conversas/mensagens da organização e invalida as queries.
+ * Se o canal cair (rede, notebook dormindo, aba em segundo plano), assina de
+ * novo com espera crescente; ao voltar para a aba ou a rede voltar, recarrega a
+ * lista e as mensagens para pegar o que chegou enquanto estava desconectado.
+ */
 export function useCrmRealtime() {
   const { organizationId } = useCrmContext();
   const qc = useQueryClient();
   useEffect(() => {
     if (isDemoMode() || !organizationId) return;
+    let ativo = true;
     // Agrupa os eventos: numa importação chegam centenas por minuto e cada um
     // recarregava a lista inteira (conversas, leads, perfis, etiquetas e fotos)
     // até o navegador recusar pedidos (ERR_INSUFFICIENT_RESOURCES).
     let timer: ReturnType<typeof setTimeout> | null = null;
     let mensagens = false;
+    const recarregar = (comMensagens: boolean) => {
+      if (comMensagens) qc.invalidateQueries({ queryKey: ["crm-messages"] });
+      qc.invalidateQueries({ queryKey: ["crm-conversations", organizationId] });
+    };
     const agendar = (comMensagens: boolean) => {
       mensagens ||= comMensagens;
       if (timer) return;
       timer = setTimeout(() => {
         timer = null;
-        if (mensagens) qc.invalidateQueries({ queryKey: ["crm-messages"] });
+        recarregar(mensagens);
         mensagens = false;
-        qc.invalidateQueries({ queryKey: ["crm-conversations", organizationId] });
       }, 1500);
     };
-    const ch = supabase
-      .channel(`crm-${organizationId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "conversations", filter: `organization_id=eq.${organizationId}` },
-        () => agendar(false))
-      .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: `organization_id=eq.${organizationId}` },
-        () => agendar(true))
-      .subscribe();
+
+    let ch: ReturnType<typeof supabase.channel> | null = null;
+    let tentativa = 0;
+    let religar: ReturnType<typeof setTimeout> | null = null;
+    const assinar = () => {
+      if (!ativo) return;
+      if (ch) supabase.removeChannel(ch);
+      ch = supabase
+        .channel(`crm-${organizationId}-${Date.now()}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "conversations", filter: `organization_id=eq.${organizationId}` },
+          () => agendar(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: `organization_id=eq.${organizationId}` },
+          () => agendar(true))
+        .subscribe((status) => {
+          if (!ativo) return;
+          if (status === "SUBSCRIBED") {
+            // religou depois de cair: busca o que chegou nesse meio tempo
+            if (tentativa > 0) recarregar(true);
+            tentativa = 0;
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            if (religar) return;
+            const espera = Math.min(30_000, 1000 * 2 ** tentativa);
+            tentativa += 1;
+            religar = setTimeout(() => { religar = null; assinar(); }, espera);
+          }
+        });
+    };
+    assinar();
+
+    let ultimaVolta = 0;
+    const aoVoltar = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - ultimaVolta < 3000) return;
+      ultimaVolta = Date.now();
+      recarregar(true);
+      if (tentativa > 0 || !ch || ch.state !== "joined") { tentativa = Math.max(tentativa, 1); assinar(); }
+    };
+    document.addEventListener("visibilitychange", aoVoltar);
+    window.addEventListener("focus", aoVoltar);
+    window.addEventListener("online", aoVoltar);
+
     return () => {
+      ativo = false;
       if (timer) clearTimeout(timer);
-      supabase.removeChannel(ch);
+      if (religar) clearTimeout(religar);
+      document.removeEventListener("visibilitychange", aoVoltar);
+      window.removeEventListener("focus", aoVoltar);
+      window.removeEventListener("online", aoVoltar);
+      if (ch) supabase.removeChannel(ch);
     };
   }, [organizationId, qc]);
 }
@@ -161,6 +209,9 @@ function useConversationList(): CrmConversation[] {
     queryFn: () => fetchConversations(organizationId, activeConnectionId!),
     enabled: !demo && !!organizationId && !!activeConnectionId,
     staleTime: 15_000,
+    // rede de segurança caso algum evento do Realtime se perca (só com a aba visível)
+    refetchInterval: 45_000,
+    refetchIntervalInBackground: false,
   });
   return demo ? DEMO_CONVERSATIONS : (data ?? []);
 }
@@ -260,6 +311,9 @@ export function useMessages(conversationId: string | null): CrmMessage[] {
     queryFn: () => fetchMessages(conversationId!),
     enabled: !demo && !!conversationId,
     staleTime: 5_000,
+    // conversa aberta: confere a cada 20 s mesmo sem evento do Realtime
+    refetchInterval: 20_000,
+    refetchIntervalInBackground: false,
   });
   if (demo) return conversationId ? DEMO_MESSAGES[conversationId] ?? [] : [];
   return data ?? [];
