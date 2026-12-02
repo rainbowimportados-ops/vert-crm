@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, CheckSquare, Columns3, Copy, Download, ExternalLink, List, Loader2, MessageSquare, Search, Send, Sparkles, X } from "lucide-react";
+import { Check, CheckSquare, Columns3, Copy, Download, ExternalLink, List, Loader2, MessageSquare, Search, Send, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useCrmContext } from "../provider/CrmProvider";
@@ -29,10 +29,11 @@ import {
 import { ROTEIRO_PADRAO, TIPOS, lerRoteiros, salvarRoteiros } from "./roteiros";
 import { maskPhone } from "../sdk/phone";
 import { useAssignableUsers } from "../services/atendimento";
-import { FILTROS_VAZIOS, aplicarFiltros, ordenar, paraCsv, type FiltrosAtivacao, type Ordem } from "../services/ativacaoFiltros";
+import { FILTROS_VAZIOS, aplicarFiltros, contarFiltros, ordenar, paraCsv, type FiltrosAtivacao, type Ordem } from "../services/ativacaoFiltros";
 import { baixarArquivo } from "../services/ativacaoMassa";
 import { BarraEmMassa, BarraFiltros, FilaMensagens, ListaFichas, ResumoFiltros, nomeDaFicha } from "./Organizador";
 import { OrcamentosClinica } from "../clinica/OrcamentosClinica";
+import { CartaoAtivacao, LeituraAtivacao } from "./CartaoAtivacao";
 import { reaisCurto, useSistemaClinica } from "../services/clinica";
 import type { CrmConversation } from "../sdk/types";
 
@@ -79,7 +80,8 @@ export function AtivacaoPanel({ onOpen }: { onOpen: (conversation: CrmConversati
   const { data: usuarios = [] } = useAssignableUsers();
   const [busca, setBusca] = useState("");
   const [ocultar, setOcultar] = useState(true);
-  const [gavetaMobile, setGavetaMobile] = useState<Gaveta>("hoje");
+  const [gaveta, setGaveta] = useState<Gaveta>("hoje");
+  const [maisOpcoes, setMaisOpcoes] = useState(false);
   const [aberta, setAberta] = useState<FichaAtivacao | null>(null);
   const [visao, setVisao] = useState<"quadro" | "lista">(() => (lerLocal("vert-crm-ativacao-visao", "quadro") === "lista" ? "lista" : "quadro"));
   const [filtros, setFiltros] = useState<FiltrosAtivacao>(FILTROS_VAZIOS);
@@ -144,6 +146,7 @@ export function AtivacaoPanel({ onOpen }: { onOpen: (conversation: CrmConversati
     setSelecionando(false);
   };
 
+  const filtrosAtivos = contarFiltros(filtros);
   const nomeResponsavel = (id: string | null) => (id ? usuarios.find((u) => u.id === id)?.name ?? "" : "");
   const caixaDe = (id: string | null) => connections.find((c) => c.id === id);
   const oficialDe = (f: FichaAtivacao) => {
@@ -213,27 +216,41 @@ export function AtivacaoPanel({ onOpen }: { onOpen: (conversation: CrmConversati
   return (
     <div className="w-full space-y-4 p-5 lg:p-8">
       <header className="space-y-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Ativar pacientes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Conversas {todasCaixas ? "de todas as caixas" : `do painel ${activeConnection?.displayName ?? ""}`} que pedem retorno, separadas por urgência. O Claude lê a conversa, sugere caminhos e escreve a mensagem; nada sai sem você confirmar.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-1">
-          {GAVETAS.map((g) => (
-            <span key={g.id} className="text-sm text-muted-foreground">
-              <b className="mr-1 text-lg font-semibold text-foreground tabular-nums">{porGaveta[g.id].length}</b>
-              {g.titulo.toLowerCase()}
-            </span>
-          ))}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Ativar pacientes</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              O gancho, o que trava e o próximo passo de cada conversa. Toque em <b className="text-foreground">Ativar</b> e o Claude escreve a mensagem; nada sai sem você confirmar.
+            </p>
+          </div>
           {totalAguardando > 0 && (
-            <span className="text-sm text-muted-foreground">
-              <b className="mr-1 text-lg font-semibold text-foreground tabular-nums">{reaisCurto(totalAguardando)}</b>
-              em orçamentos aguardando no {nomeSistema}
+            <span className="rounded-xl border border-border bg-card px-3 py-2 text-sm text-muted-foreground">
+              <b className="mr-1 text-base font-semibold text-foreground tabular-nums">{reaisCurto(totalAguardando)}</b>
+              aguardando no {nomeSistema}
             </span>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Gavetas">
+          {GAVETAS.map((g) => (
+            <button
+              key={g.id}
+              role="tab"
+              aria-selected={gaveta === g.id}
+              onClick={() => { setGaveta(g.id); setVisao("quadro"); }}
+              className={cn(
+                "rounded-2xl border px-3.5 py-2.5 text-left transition",
+                gaveta === g.id && visao === "quadro" ? "border-primary bg-primary text-primary-foreground shadow-elevation-md" : "border-border bg-card hover:border-primary/50",
+              )}
+            >
+              <b className="block text-2xl font-semibold tabular-nums">{porGaveta[g.id].length}</b>
+              <span className="block text-xs font-medium">{g.titulo}</span>
+              <span className={cn("block truncate text-[11px]", gaveta === g.id && visao === "quadro" ? "text-primary-foreground/80" : "text-muted-foreground")}>{g.sub}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -241,52 +258,67 @@ export function AtivacaoPanel({ onOpen }: { onOpen: (conversation: CrmConversati
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar nome, telefone ou assunto"
               aria-label="Buscar"
-              className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
+              className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
             />
           </div>
-          {connections.length > 1 && (
-            <div className="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Caixas">
-              <button onClick={() => setTodasCaixas(false)} aria-pressed={!todasCaixas} className={cn("rounded-md px-2.5 py-1.5", !todasCaixas ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
-                Esta caixa
-              </button>
-              <button onClick={() => setTodasCaixas(true)} aria-pressed={todasCaixas} className={cn("rounded-md px-2.5 py-1.5", todasCaixas ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
-                Todas as caixas
-              </button>
-            </div>
-          )}
-          <div className="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Visão">
-            <button onClick={() => setVisao("quadro")} aria-pressed={visao === "quadro"} className={cn("inline-flex items-center gap-1 rounded-md px-2.5 py-1.5", visao === "quadro" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
-              <Columns3 className="h-3.5 w-3.5" /> Quadro
-            </button>
-            <button onClick={() => setVisao("lista")} aria-pressed={visao === "lista"} className={cn("inline-flex items-center gap-1 rounded-md px-2.5 py-1.5", visao === "lista" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
-              <List className="h-3.5 w-3.5" /> Lista
-            </button>
-          </div>
-          {visao === "quadro" && (
-            <button
-              onClick={() => (selecionando ? limparSelecao() : setSelecionando(true))}
-              aria-pressed={selecionando}
-              className={cn("inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium", selecionando ? "border-primary text-foreground" : "border-border text-muted-foreground hover:border-primary")}
-            >
-              <CheckSquare className="h-3.5 w-3.5" /> {selecionando ? "Sair da seleção" : "Selecionar"}
-            </button>
-          )}
-          <button onClick={() => exportar(filtradas)} disabled={!filtradas.length} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground hover:border-primary disabled:opacity-40" title="Baixa a lista filtrada em planilha">
-            <Download className="h-3.5 w-3.5" /> CSV
+          <button
+            onClick={() => setMaisOpcoes((v) => !v)}
+            aria-expanded={maisOpcoes}
+            className={cn("inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-sm", maisOpcoes ? "border-primary text-foreground" : "border-border text-muted-foreground hover:border-primary")}
+          >
+            <SlidersHorizontal className="h-4 w-4" /> Mais opções
+            {filtrosAtivos > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">{filtrosAtivos}</span>}
           </button>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <input type="checkbox" checked={ocultar} onChange={(e) => setOcultar(e.target.checked)} />
-            Ocultar resolvidos
-          </label>
         </div>
-        <BarraFiltros fichas={daGaveta} filtros={filtros} onFiltros={setFiltros} ordem={ordem} onOrdem={setOrdem} nomeSistema={nomeSistema} usuarios={usuarios} />
+
+        {maisOpcoes && (
+          <div className="space-y-3 rounded-2xl border border-border bg-card p-3">
+            <div className="flex flex-wrap items-center gap-3">
+              {connections.length > 1 && (
+                <div className="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Caixas">
+                  <button onClick={() => setTodasCaixas(false)} aria-pressed={!todasCaixas} className={cn("rounded-md px-2.5 py-1.5", !todasCaixas ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                    Esta caixa
+                  </button>
+                  <button onClick={() => setTodasCaixas(true)} aria-pressed={todasCaixas} className={cn("rounded-md px-2.5 py-1.5", todasCaixas ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                    Todas as caixas
+                  </button>
+                </div>
+              )}
+              <div className="inline-flex rounded-lg border border-border p-0.5 text-xs" role="group" aria-label="Visão">
+                <button onClick={() => setVisao("quadro")} aria-pressed={visao === "quadro"} className={cn("inline-flex items-center gap-1 rounded-md px-2.5 py-1.5", visao === "quadro" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                  <Columns3 className="h-3.5 w-3.5" /> Cartões
+                </button>
+                <button onClick={() => setVisao("lista")} aria-pressed={visao === "lista"} className={cn("inline-flex items-center gap-1 rounded-md px-2.5 py-1.5", visao === "lista" ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                  <List className="h-3.5 w-3.5" /> Lista (todas)
+                </button>
+              </div>
+              {visao === "quadro" && (
+                <button
+                  onClick={() => (selecionando ? limparSelecao() : setSelecionando(true))}
+                  aria-pressed={selecionando}
+                  className={cn("inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium", selecionando ? "border-primary text-foreground" : "border-border text-muted-foreground hover:border-primary")}
+                >
+                  <CheckSquare className="h-3.5 w-3.5" /> {selecionando ? "Sair da seleção" : "Selecionar"}
+                </button>
+              )}
+              <button onClick={() => exportar(filtradas)} disabled={!filtradas.length} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground hover:border-primary disabled:opacity-40" title="Baixa a lista filtrada em planilha">
+                <Download className="h-3.5 w-3.5" /> CSV
+              </button>
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                <input type="checkbox" checked={ocultar} onChange={(e) => setOcultar(e.target.checked)} />
+                Ocultar resolvidos
+              </label>
+            </div>
+            <BarraFiltros fichas={daGaveta} filtros={filtros} onFiltros={setFiltros} ordem={ordem} onOrdem={setOrdem} nomeSistema={nomeSistema} usuarios={usuarios} />
+          </div>
+        )}
         <ResumoFiltros filtros={filtros} onFiltros={setFiltros} usuarios={usuarios} />
         {filtradas.length !== daGaveta.length && (
           <p className="text-xs text-muted-foreground">
             Mostrando <b className="text-foreground">{filtradas.length}</b> de {daGaveta.length} conversas.
           </p>
         )}
-        {avisoResumo && <p className="text-xs text-destructive">Resumos do Claude: {avisoResumo}</p>}
+        {avisoResumo && <p className="text-xs text-destructive">Leitura do Claude: {avisoResumo}</p>}
         {selecionadas.size > 0 && (
           <BarraEmMassa
             selecionadas={fichasSelecionadas}
@@ -298,21 +330,6 @@ export function AtivacaoPanel({ onOpen }: { onOpen: (conversation: CrmConversati
             usuarios={usuarios}
           />
         )}
-        <div className={cn("flex gap-2 overflow-x-auto md:hidden", visao === "lista" && "hidden")}>
-          {GAVETAS.map((g) => (
-            <button
-              key={g.id}
-              onClick={() => setGavetaMobile(g.id)}
-              aria-pressed={gavetaMobile === g.id}
-              className={cn(
-                "flex-none rounded-full border px-3 py-1.5 text-xs",
-                gavetaMobile === g.id ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground",
-              )}
-            >
-              {g.titulo} · {porGaveta[g.id].length}
-            </button>
-          ))}
-        </div>
       </header>
 
       {isLoading ? (
@@ -330,42 +347,35 @@ export function AtivacaoPanel({ onOpen }: { onOpen: (conversation: CrmConversati
           nomeCaixa={todasCaixas ? (id) => caixaDe(id)?.displayName ?? "" : null}
         />
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {GAVETAS.map((g) => (
-            <section key={g.id} className={cn(g.id === gavetaMobile ? "block" : "hidden md:block")}>
-              <h2 className="text-base font-semibold">{g.titulo}</h2>
-              <p className="mb-2 text-xs text-muted-foreground">{g.sub} · {porGaveta[g.id].length}</p>
-              <BotaoResumir
-                pendentes={semResumo(g.id).length}
-                ocupado={resumindo === g.id}
-                automatico={g.id === "hoje"}
-                onClick={() => void resumir(g.id)}
-              />
-              <div className="space-y-2">
-                {porGaveta[g.id].length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">Nada aqui.</p>
-                ) : (
-                  porGaveta[g.id].slice(0, 80).map((f) => (
-                    <FichaCard
-                      key={f.conversationId}
-                      ficha={f}
-                      gaveta={g.id}
-                      resumindo={resumindo === g.id && !resumoEmDia(f) && pedidos.current.has(f.conversationId)}
-                      nomeSistema={nomeSistema}
-                      onAbrir={() => setAberta(f)}
-                      selecionavel={selecionando || selecionadas.size > 0}
-                      selecionada={selecionadas.has(f.conversationId)}
-                      onSelecionar={() => alternarSelecao(f.conversationId)}
-                    />
-                  ))
-                )}
-                {porGaveta[g.id].length > 80 && (
-                  <p className="text-center text-xs text-muted-foreground">+{porGaveta[g.id].length - 80}: use a busca para achar os demais.</p>
-                )}
-              </div>
-            </section>
-          ))}
-        </div>
+        <section>
+          <BotaoResumir
+            pendentes={semResumo(gaveta).length}
+            ocupado={resumindo === gaveta}
+            automatico={gaveta === "hoje"}
+            onClick={() => void resumir(gaveta)}
+          />
+          {porGaveta[gaveta].length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Nada aqui. 🎉</p>
+          ) : (
+            <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+              {porGaveta[gaveta].slice(0, 90).map((f) => (
+                <CartaoAtivacao
+                  key={f.conversationId}
+                  ficha={f}
+                  gaveta={gaveta}
+                  resumindo={resumindo === gaveta && !resumoEmDia(f) && pedidos.current.has(f.conversationId)}
+                  onAtivar={() => setAberta(f)}
+                  selecionavel={selecionando || selecionadas.size > 0}
+                  selecionada={selecionadas.has(f.conversationId)}
+                  onSelecionar={() => alternarSelecao(f.conversationId)}
+                />
+              ))}
+            </div>
+          )}
+          {porGaveta[gaveta].length > 90 && (
+            <p className="mt-3 text-center text-xs text-muted-foreground">+{porGaveta[gaveta].length - 90}: use a busca para achar os demais.</p>
+          )}
+        </section>
       )}
 
       {aberta && (
@@ -418,109 +428,6 @@ function BotaoResumir({
       {automatico ? "Resumir os que faltam" : "Resumir com Claude"} ({Math.min(pendentes, RESUMOS_POR_PEDIDO)}
       {pendentes > RESUMOS_POR_PEDIDO ? ` de ${pendentes}` : ""})
     </button>
-  );
-}
-
-const TOM_ETIQUETA: Record<Etiqueta["tom"], string> = {
-  risco: "border-destructive/60 text-destructive",
-  bom: "border-success/60 text-success",
-  valor: "border-primary/60 font-semibold text-foreground",
-  neutro: "border-border text-muted-foreground",
-};
-
-function FichaCard({
-  ficha: f,
-  gaveta,
-  resumindo,
-  nomeSistema,
-  onAbrir,
-  selecionavel = false,
-  selecionada = false,
-  onSelecionar,
-}: {
-  ficha: FichaAtivacao;
-  gaveta: Gaveta;
-  resumindo: boolean;
-  nomeSistema: string;
-  onAbrir: () => void;
-  selecionavel?: boolean;
-  selecionada?: boolean;
-  onSelecionar?: () => void;
-}) {
-  const resolvida = estaResolvida(f);
-  const urgente = gaveta === "parado" || (gaveta === "hoje" && Date.now() - new Date(f.ultimaMsgEm).getTime() > 12 * 3600_000);
-  const etiquetas = etiquetasDe(f, nomeSistema);
-  // resumo antigo ainda ajuda; o cartão avisa que chegou mensagem depois dele
-  const resumo = f.resumo;
-  const desatualizado = !!resumo && !resumoEmDia(f);
-  return (
-    <article
-      className={cn("rounded-xl border bg-card p-3", selecionada ? "border-primary ring-1 ring-primary" : "border-border", resolvida && "opacity-50", selecionavel && "cursor-pointer")}
-      onClick={selecionavel ? onSelecionar : undefined}
-    >
-      <div className="flex items-start justify-between gap-2">
-        {selecionavel && (
-          <input
-            type="checkbox"
-            checked={selecionada}
-            onChange={onSelecionar}
-            onClick={(e) => e.stopPropagation()}
-            aria-label={`Selecionar ${nomeDaFicha(f)}`}
-            className="mt-1 flex-none"
-          />
-        )}
-        <div className="min-w-0 flex-1">
-          <strong className="block truncate text-sm font-semibold">{nomeDaFicha(f)}</strong>
-          <span className="block truncate text-xs text-muted-foreground">
-            {f.telefone ? maskPhone(f.telefone) : f.instagram ? "Instagram" : ""}
-          </span>
-        </div>
-        <div className="flex-none text-right">
-          <b className={cn("block text-sm tabular-nums", urgente ? "text-destructive" : "text-foreground")}>{tempoDeEspera(f.ultimaMsgEm)}</b>
-          <span className="text-[10px] text-muted-foreground">{f.ultimaDirecao === "in" ? "esperando" : "sem resposta"}</span>
-        </div>
-      </div>
-      {resumo ? (
-        <>
-          <p className="mt-2 text-xs text-foreground/85">{resumo.resumo}</p>
-          {resumo.proximo && (
-            <p className="mt-1.5 rounded-md bg-muted px-2 py-1 text-xs font-medium">{resumo.proximo}</p>
-          )}
-          {desatualizado && (
-            <p className="mt-1 text-[10px] text-muted-foreground">
-              {resumindo ? "Atualizando com a mensagem nova…" : "Chegou mensagem depois deste resumo."}
-            </p>
-          )}
-        </>
-      ) : (
-        <p className="mt-2 line-clamp-3 text-xs text-foreground/80">
-          <span className="text-muted-foreground">{f.ultimaDirecao === "in" ? "Paciente: " : "Clínica: "}</span>
-          {f.ultimoTexto || "(mídia)"}
-          {resumindo && <span className="mt-1 block text-[10px] text-muted-foreground">Claude resumindo…</span>}
-        </p>
-      )}
-      {etiquetas.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {etiquetas.map((e) => (
-            <span key={e.texto} className={cn("rounded-full border px-2 py-0.5 text-[10px] leading-4", TOM_ETIQUETA[e.tom])}>
-              {e.texto}
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="mt-2 flex items-center gap-2">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onAbrir();
-          }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium hover:border-primary"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-primary" /> Abrir ficha
-        </button>
-        {resolvida && <span className="ml-auto text-[11px] text-success">resolvido</span>}
-      </div>
-    </article>
   );
 }
 
@@ -646,6 +553,7 @@ export function PainelFicha({
               {f.telefone ? maskPhone(f.telefone) : f.instagram ? `Instagram @${f.instagram}` : ""}
               {" · "}última mensagem há {tempoDeEspera(f.ultimaMsgEm)}
             </p>
+            <LeituraAtivacao ficha={f} />
           </div>
           <button onClick={onFechar} aria-label="Fechar" className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border border-border">
             <X className="h-4 w-4" />

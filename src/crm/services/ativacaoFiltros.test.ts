@@ -14,7 +14,7 @@ const ficha = (p: Partial<FichaAtivacao>): FichaAtivacao => ({
   connectionId: "k1", origem: "direto", tags: [], ...p,
 });
 
-const resumo = (etiquetas: string[], valor: string | null = null) => ({ resumo: "r", proximo: "p", etiquetas, valor, baseEm: h(1) });
+const resumo = (etiquetas: string[], valor: string | null = null) => ({ resumo: "r", proximo: "p", etiquetas, valor, baseEm: h(1), gancho: null, trava: null, objecao: null, aprovacao: null, temperatura: null, versao: 2 });
 
 describe("valor em jogo", () => {
   it("lê o maior valor citado no texto", () => {

@@ -73,12 +73,24 @@ const CaminhosSchema = z.object({
   ),
 });
 
+const OBJECOES = [
+  "preco", "condicao_pagamento", "tempo_agenda", "medo_dor", "confianca_resultado",
+  "decisao_de_outra_pessoa", "comparando_clinicas", "distancia", "sem_resposta", "nenhuma",
+] as const;
+
 const ResumoSchema = z.object({
   resumo: z.string(),
   proximo: z.string(),
   etiquetas: z.array(z.string()),
   valor: z.string(),
+  gancho: z.string(),
+  trava: z.string(),
+  objecao: z.enum(OBJECOES),
+  aprovacao: z.string(),
+  temperatura: z.enum(["fria", "morna", "quente"]),
 });
+/** Leitura com gancho/trava/objeção/aprovação; as de versão menor são refeitas. */
+const VERSAO_RESUMO = 2;
 
 function quando(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", {
@@ -153,8 +165,9 @@ async function resumir(db: Db, client: Anthropic, ids: unknown) {
   const lista = Array.isArray(ids) ? [...new Set(ids.filter((v) => typeof v === "string"))].slice(0, MAX_RESUMOS) as string[] : [];
   if (!lista.length) return json({ error: "pedido inválido" }, 400);
   const admin = createClient(SUPABASE_URL, SERVICE_KEY);
-  const { data: existentes } = await admin.from("crm_ativacao_resumos").select("conversation_id, base_msg_em").in("conversation_id", lista);
-  const base = new Map((existentes ?? []).map((r: any) => [r.conversation_id, r.base_msg_em as string]));
+  const { data: existentes } = await admin.from("crm_ativacao_resumos").select("conversation_id, base_msg_em, versao").in("conversation_id", lista);
+  // leitura antiga (sem gancho/trava) conta como pendente
+  const base = new Map((existentes ?? []).filter((r: any) => (r.versao ?? 1) >= VERSAO_RESUMO).map((r: any) => [r.conversation_id, r.base_msg_em as string]));
 
   const resultados: Record<string, unknown> = {};
   let erro: string | null = null;
@@ -168,10 +181,10 @@ async function resumir(db: Db, client: Anthropic, ids: unknown) {
         if (anterior && new Date(anterior).getTime() >= new Date(ctx.ultimaEm).getTime()) continue; // ainda vale
         const response = await comLimite({
           org: ctx.organizationId, servico: "claude", funcao: "crm-ativacao:resumir", modelo: MODELO,
-          estimado: estimar(MODELO, TAMANHO_SISTEMA + ctx.contexto.length + 1500, 2000),
+          estimado: estimar(MODELO, TAMANHO_SISTEMA + ctx.contexto.length + 2200, 2500),
         }, () => client.messages.parse({
           model: MODELO,
-          max_tokens: 2000,
+          max_tokens: 2500,
           output_config: { effort: "low", format: zodOutputFormat(ResumoSchema) },
           system: SISTEMA,
           messages: [{
@@ -182,7 +195,12 @@ Para o cartão desta conversa no quadro de follow-up da recepção, responda com
 - resumo: 1 ou 2 frases curtas sobre em que pé está (o que o paciente quer, o que foi combinado, o que trava). Use os fatos e números da conversa.
 - proximo: o próximo passo da recepção, começando com verbo no infinitivo, em até 8 palavras (ex.: "Decidir a contraproposta", "Mandar o link da entrada").
 - etiquetas: de 0 a 3 etiquetas curtas, minúsculas, só destas quando se aplicarem: "mais perto de fechar", "risco de perda", "risco de reclamação", "lead novo", "negociando valor", "agendada", "remarcar", "ouvir áudio", "manutenção", "lentes em resina", "clareamento", "baixa prioridade".
-- valor: o valor em jogo citado na conversa (ex.: "R$ 5.100" ou "pede R$ 500 em R$ 800"); string vazia se não houver.`,
+- valor: o valor em jogo citado na conversa (ex.: "R$ 5.100" ou "pede R$ 500 em R$ 800"); string vazia se não houver.
+- gancho: o que o paciente quer ou sente que a recepção pode usar para retomar (desejo, data, motivo, elogio), em até 15 palavras, com as palavras dele quando houver (ex.: "quer o sorriso pronto para o casamento em março"); string vazia se não houver.
+- trava: o que o PACIENTE disse que impede de fechar, citando as palavras dele entre aspas, em até 20 palavras (ex.: "achei caro, vou ver com meu marido"); string vazia se ele não disse nada que trave.
+- objecao: a objeção principal (§8): preco, condicao_pagamento, tempo_agenda, medo_dor, confianca_resultado, decisao_de_outra_pessoa, comparando_clinicas, distancia, sem_resposta (parou de responder) ou nenhuma.
+- aprovacao: "não precisa" ou quem precisa aprovar o quê para avançar (§9, §15), em até 12 palavras (ex.: "desconto acima da tabela: Dra. Anita").
+- temperatura: fria, morna ou quente, pelo comportamento na conversa.`,
           }],
         }), (r) => usoClaude(r, MODELO));
         if (response.stop_reason === "refusal" || !response.parsed_output) continue;
@@ -194,6 +212,12 @@ Para o cartão desta conversa no quadro de follow-up da recepção, responda com
           proximo: r.proximo.slice(0, 80),
           etiquetas: r.etiquetas.map((e) => e.toLowerCase().slice(0, 30)).slice(0, 3),
           valor: r.valor.trim().slice(0, 60) || null,
+          gancho: r.gancho.trim().slice(0, 160) || null,
+          trava: r.trava.trim().slice(0, 200) || null,
+          objecao: r.objecao,
+          aprovacao: r.aprovacao.trim().slice(0, 120) || null,
+          temperatura: r.temperatura,
+          versao: VERSAO_RESUMO,
           base_msg_em: ctx.ultimaEm,
           gerado_em: new Date().toISOString(),
         };
