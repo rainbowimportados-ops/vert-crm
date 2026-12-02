@@ -63,11 +63,17 @@ describe("janela de 24 h", () => {
 });
 
 describe("resumo do cartão", () => {
-  const resumo = (baseEm: string) => ({ resumo: "r", proximo: "Ligar", etiquetas: [], valor: null, baseEm });
+  const resumo = (baseEm: string, versao = 2) => ({
+    resumo: "r", proximo: "Ligar", etiquetas: [], valor: null, baseEm,
+    gancho: null, trava: null, objecao: null, aprovacao: null, temperatura: null, versao,
+  });
   it("vale até chegar mensagem nova", () => {
     expect(resumoEmDia(ficha({ ultimaMsgEm: horasAtras(3), resumo: resumo(horasAtras(3)) }))).toBe(true);
     expect(resumoEmDia(ficha({ ultimaMsgEm: horasAtras(1), resumo: resumo(horasAtras(3)) }))).toBe(false);
     expect(resumoEmDia(ficha({}))).toBe(false);
+  });
+  it("leitura antiga (sem gancho e trava) é refeita", () => {
+    expect(resumoEmDia(ficha({ ultimaMsgEm: horasAtras(3), resumo: resumo(horasAtras(3), 1) }))).toBe(false);
   });
 });
 
@@ -82,7 +88,7 @@ describe("etiquetas do cartão", () => {
   it("junta as do Claude sem repetir e mostra o valor", () => {
     const f = ficha({
       audioSemResposta: true,
-      resumo: { resumo: "r", proximo: "p", etiquetas: ["ouvir áudio", "mais perto de fechar"], valor: "R$ 5.100", baseEm: horasAtras(1) },
+      resumo: { resumo: "r", proximo: "p", etiquetas: ["ouvir áudio", "mais perto de fechar"], valor: "R$ 5.100", baseEm: horasAtras(1), gancho: null, trava: null, objecao: null, aprovacao: null, temperatura: null, versao: 2 },
     });
     expect(etiquetasDe(f)).toEqual([
       { texto: "ouvir áudio", tom: "neutro" },

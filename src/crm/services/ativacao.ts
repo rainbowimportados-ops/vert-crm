@@ -53,7 +53,37 @@ export interface ResumoCartao {
   valor: string | null;
   /** Última mensagem que o Claude leu ao escrever o resumo. */
   baseEm: string;
+  /** O que dá para usar para retomar (desejo, data, motivo). */
+  gancho: string | null;
+  /** O que o paciente disse que impede o fechamento, nas palavras dele. */
+  trava: string | null;
+  objecao: Objecao | null;
+  /** "não precisa" ou quem precisa aprovar o quê. */
+  aprovacao: string | null;
+  temperatura: "fria" | "morna" | "quente" | null;
+  /** 2 = leitura com gancho/trava/objeção/aprovação. */
+  versao: number;
 }
+
+export type Objecao =
+  | "preco" | "condicao_pagamento" | "tempo_agenda" | "medo_dor" | "confianca_resultado"
+  | "decisao_de_outra_pessoa" | "comparando_clinicas" | "distancia" | "sem_resposta" | "nenhuma";
+
+export const NOME_OBJECAO: Record<Objecao, string> = {
+  preco: "Preço",
+  condicao_pagamento: "Forma de pagamento",
+  tempo_agenda: "Tempo / agenda",
+  medo_dor: "Medo ou dor",
+  confianca_resultado: "Confiança no resultado",
+  decisao_de_outra_pessoa: "Decide com outra pessoa",
+  comparando_clinicas: "Comparando clínicas",
+  distancia: "Distância",
+  sem_resposta: "Parou de responder",
+  nenhuma: "Sem objeção",
+};
+
+/** Versão da leitura do Claude que a tela espera (a mesma da edge function). */
+export const VERSAO_RESUMO = 2;
 
 const DIA = 24 * 60 * 60 * 1000;
 
@@ -71,9 +101,10 @@ export function estaResolvida(f: FichaAtivacao) {
   return !!f.resolvidaEm && new Date(f.resolvidaEm).getTime() >= new Date(f.ultimaMsgEm).getTime();
 }
 
-/** Resumo existe e já leu a última mensagem da conversa. */
+/** Resumo existe, é da leitura atual (com gancho/trava) e já leu a última mensagem da conversa. */
 export function resumoEmDia(f: FichaAtivacao) {
-  return !!f.resumo && new Date(f.resumo.baseEm).getTime() >= new Date(f.ultimaMsgEm).getTime();
+  return !!f.resumo && (f.resumo.versao ?? 1) >= VERSAO_RESUMO
+    && new Date(f.resumo.baseEm).getTime() >= new Date(f.ultimaMsgEm).getTime();
 }
 
 export type TomEtiqueta = "risco" | "bom" | "valor" | "neutro";
@@ -174,6 +205,12 @@ export function useAtivacaoLista(todasAsCaixas = false) {
               etiquetas: (r.etiquetas as string[]) ?? [],
               valor: (r.valor as string) ?? null,
               baseEm: r.resumo_base_em as string,
+              gancho: (r.gancho as string) ?? null,
+              trava: (r.trava as string) ?? null,
+              objecao: (r.objecao as Objecao) ?? null,
+              aprovacao: (r.aprovacao as string) ?? null,
+              temperatura: (r.temperatura as "fria" | "morna" | "quente") ?? null,
+              versao: Number(r.resumo_versao) || 1,
             }
           : null,
         clinica: r.clinica_status
