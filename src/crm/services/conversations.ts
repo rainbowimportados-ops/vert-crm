@@ -53,6 +53,7 @@ function mapRow(
     status: r.status ?? "novo",
     lastMessage: r.last_message_preview ?? "",
     lastMessageAt: r.last_message_at ?? r.created_at,
+    lastInboundAt: r.last_inbound_at ?? null,
     unread: r.unread_count ?? 0,
     primaryTag: null, // procedimentos ficam no sistema da clínica (ainda não conectado)
     interest: null,
@@ -72,7 +73,7 @@ async function fetchConversations(orgId: string, connectionId: string): Promise<
   const [{ data, error }, usersRes, tagsRes, leadsRes] = await Promise.all([
     supabase
       .from("conversations")
-      .select("id, contact_id, connection_id, status, priority, is_new_lead, ai_mode, unread_count, assignee_id, last_message_preview, last_message_at, created_at, connection:whatsapp_connections(id, display_name, phone_number, instance_name), contact:crm_contacts(id, name, phone, avatar_url, city, patient_id)")
+      .select("id, contact_id, connection_id, status, priority, is_new_lead, ai_mode, unread_count, assignee_id, last_message_preview, last_message_at, last_inbound_at, created_at, connection:whatsapp_connections(id, display_name, phone_number, instance_name), contact:crm_contacts(id, name, phone, avatar_url, city, patient_id)")
       .eq("organization_id", orgId)
       .eq("connection_id", connectionId)
       .order("last_message_at", { ascending: false, nullsFirst: false })
