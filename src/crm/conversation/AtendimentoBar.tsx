@@ -22,6 +22,8 @@ export function AtendimentoBar({ conversation }: { conversation: CrmConversation
   const { data: users } = useAssignableUsers();
   const [busy, setBusy] = useState(false);
   const [showTransfer, setShowTransfer] = useState(false);
+  // "Finalizado" não diz se fechou: pergunta antes de mover o lead no kanban
+  const [perguntarFim, setPerguntarFim] = useState(false);
   const [status, setStatusLocal] = useState(conversation.status);
   const [assigneeLabel, setAssigneeLabel] = useState<string | null>(conversation.assigneeName);
   const setLeadStage = useSetLeadStage();
@@ -43,7 +45,12 @@ export function AtendimentoBar({ conversation }: { conversation: CrmConversation
     <div className="relative flex items-center gap-2 border-b border-border bg-card px-4 py-2">
       <select
         value={status}
-        onChange={(e) => { const v = e.target.value; setStatusLocal(v); run(() => setStatus(conversation.id, v), "Status atualizado"); }}
+        onChange={(e) => {
+          const v = e.target.value as CrmConversation["status"];
+          if (v === "finalizado") { setPerguntarFim(true); return; }
+          setStatusLocal(v);
+          run(() => setStatus(conversation.id, v), "Status atualizado");
+        }}
         disabled={busy}
         className="rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs font-medium outline-none focus:border-primary"
       >
@@ -88,6 +95,39 @@ export function AtendimentoBar({ conversation }: { conversation: CrmConversation
           <ArrowRightLeft className="h-3.5 w-3.5" /> Transferir
         </button>
       </div>
+
+      {perguntarFim && (
+        <div role="dialog" aria-label="Como terminou o atendimento?"
+          className="absolute left-4 top-11 z-20 w-72 rounded-xl border border-border bg-card p-3 shadow-elevation-lg">
+          <p className="text-sm font-medium">Como terminou?</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">O lead vai para a coluna certa do kanban.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {(["finalizado", "perdido"] as EtapaFunil[]).map((fim) => (
+              <button key={fim} disabled={busy}
+                onClick={() => {
+                  setPerguntarFim(false);
+                  setStatusLocal("finalizado");
+                  setEtapaLocal(fim);
+                  run(async () => {
+                    await setStatus(conversation.id, "finalizado");
+                    setLeadId(await setLeadStage({ ...conversation, leadId }, fim));
+                  }, `Finalizado · ${nomeDaEtapa(fim)}`);
+                }}
+                className={cn("rounded-lg px-3 py-2 text-sm font-medium text-white disabled:opacity-60",
+                  fim === "finalizado" ? "bg-success hover:bg-success/90" : "bg-destructive hover:bg-destructive/90")}>
+                {fim === "finalizado" ? "Fechou (Ganho)" : "Não fechou (Perdido)"}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 flex justify-between text-xs">
+            <button disabled={busy} className="text-muted-foreground underline underline-offset-2"
+              onClick={() => { setPerguntarFim(false); setStatusLocal("finalizado"); run(() => setStatus(conversation.id, "finalizado"), "Conversa finalizada"); }}>
+              Só encerrar a conversa
+            </button>
+            <button className="text-muted-foreground" onClick={() => setPerguntarFim(false)}>Cancelar</button>
+          </div>
+        </div>
+      )}
 
       {showTransfer && (
         <div className="absolute right-4 top-11 z-20 max-h-64 w-56 overflow-y-auto rounded-xl border border-border bg-card p-1 shadow-elevation-lg">
