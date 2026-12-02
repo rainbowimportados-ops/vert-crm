@@ -19,6 +19,7 @@ import {
   cabecalhoCookie, camposParaJson, estruturaDaPagina, extrairCsrf, extrairIds, guardarCookies, htmlParaTexto, idDoLink,
   montarUrl, pareceTelaDeLogin, somarOrcamentos, variantesTelefone, type Orcamento,
 } from "./lib.ts";
+import { comLimite, estimar, usoClaude } from "../_shared/gastos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -203,9 +204,12 @@ async function lerPaginas(cfg: Json, segredo: string, id: string) {
   return partes.join("\n\n");
 }
 
-async function extrairFicha(paginas: string, contato: { nome: string; telefone: string }, sistema: string) {
+async function extrairFicha(org: string, paginas: string, contato: { nome: string; telefone: string }, sistema: string) {
   const client = new Anthropic();
-  const resposta = await client.messages.parse({
+  const resposta = await comLimite({
+    org, servico: "claude", funcao: "crm-clinica:ficha", modelo: MODELO,
+    estimado: estimar(MODELO, paginas.length + 2000, 4000),
+  }, () => client.messages.parse({
     model: MODELO,
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(FichaSchema) },
@@ -223,7 +227,7 @@ Responda com:
 - nome, telefone, paciente_desde (data do cadastro ou primeiro atendimento, se aparecer) e observacao (1 frase útil para a recepção, ex.: pendência financeira; vazio se nada);
 - orcamentos: cada orçamento/plano de tratamento com titulo, data (como aparece), aguardando (valor ainda não aprovado, em reais, número), aprovado (valor aprovado, em reais, número) e situacao (ex.: aguardando, aprovado, vencido). Use 0 quando não houver valor.`,
     }],
-  });
+  }), (r) => usoClaude(r, MODELO));
   if (resposta.stop_reason === "refusal" || !resposta.parsed_output) throw new Error("O Claude não conseguiu ler as páginas do paciente.");
   return resposta.parsed_output;
 }
@@ -263,7 +267,7 @@ async function buscar(admin: SupabaseClient, cfg: Json, contato: Json, opcoes: {
       return linha;
     }
     const paginas = await lerPaginas(cfg, segredo, id);
-    const ficha = await extrairFicha(paginas, { nome: contato.name ?? "", telefone: contato.phone ?? "" }, cfg.nome);
+    const ficha = await extrairFicha(cfg.organization_id, paginas, { nome: contato.name ?? "", telefone: contato.phone ?? "" }, cfg.nome);
     const orcamentos: Orcamento[] = ficha.orcamentos.map((o) => ({
       titulo: o.titulo, data: o.data || null, aguardando: o.aguardando || 0, aprovado: o.aprovado || 0, situacao: o.situacao || null,
     }));

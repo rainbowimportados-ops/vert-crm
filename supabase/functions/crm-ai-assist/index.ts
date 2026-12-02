@@ -2,6 +2,7 @@
 // e sugerir resposta — sempre com aprovação humana (nunca envia sozinha).
 // Ancorado em dados reais da clínica (procedimentos + unidades) e no perfil de IA da instalação.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { comLimite, estimar, LimiteAtingido, usoChat } from "../_shared/gastos.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -68,20 +69,29 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const resp = await fetch(OPENAI_API_KEY ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions", {
+    const modelo = OPENAI_API_KEY ? "gpt-4o-mini" : "google/gemini-2.5-flash";
+    const pergunta = `${contexto}\n\nINSTRUÇÃO: ${instruction}`;
+    let result: any = null;
+    const resp = await comLimite({
+      org, servico: "assistente", funcao: `crm-ai-assist:${action}`, modelo,
+      estimado: estimar(modelo, pergunta.length, 1500),
+    }, async () => {
+      const r = await fetch(OPENAI_API_KEY ? "https://api.openai.com/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${OPENAI_API_KEY || AI_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: OPENAI_API_KEY ? "gpt-4o-mini" : "google/gemini-2.5-flash",
-        messages: [{ role: "user", content: `${contexto}\n\nINSTRUÇÃO: ${instruction}` }],
+        messages: [{ role: "user", content: pergunta }],
         response_format: { type: "json_object" },
       }),
-    });
+      });
+      if (r.ok) result = await r.json();
+      return r;
+    }, () => usoChat(result, modelo));
     if (resp.status === 429) return json({ error: "Limite de requisições da IA atingido. Tente em instantes." }, 200);
     if (resp.status === 402) return json({ error: "Créditos de IA esgotados." }, 200);
     if (!resp.ok) return json({ error: `Falha na IA (${resp.status}).` }, 200);
 
-    const result = await resp.json();
     let content = result.choices?.[0]?.message?.content || "{}";
     content = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
     let parsed: any = {};
@@ -96,6 +106,7 @@ Deno.serve(async (req) => {
 
     return json({ ok: true, action, ...parsed });
   } catch (e) {
+    if (e instanceof LimiteAtingido) return json({ error: e.message, limite: true }, 200);
     return json({ error: String(e) }, 500);
   }
 });

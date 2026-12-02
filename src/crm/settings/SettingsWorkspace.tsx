@@ -3,6 +3,7 @@ import {
   Bell,
   Bot,
   Clock3,
+  Gauge,
   MessageSquareText,
   Plug,
   Settings,
@@ -18,6 +19,7 @@ import { AiAgentSettings } from "./AiAgentSettings";
 import { AutoMessagesSettings } from "./AutoMessagesSettings";
 import { QuickRepliesSettings } from "./QuickRepliesSettings";
 import { ClinicSystemSettings } from "./ClinicSystemSettings";
+import { LimiteGastosSettings } from "./LimiteGastosSettings";
 import {
   CustomFieldsSettingsPanel,
   GeneralSettingsPanel,
@@ -38,6 +40,7 @@ type Key =
   | "automations"
   | "integrations"
   | "clinica"
+  | "gastos"
   | "permissions"
   | "notifications"
   | "greeting"
@@ -52,6 +55,7 @@ const nav: { key: Key; label: string; icon: typeof Settings }[] = [
   { key: "automations", label: "Automação com IA", icon: Bot },
   { key: "integrations", label: "Integrações", icon: Plug },
   { key: "clinica", label: "Sistema da clínica", icon: Stethoscope },
+  { key: "gastos", label: "Limite de gastos", icon: Gauge },
   { key: "permissions", label: "Permissões", icon: ShieldCheck },
   { key: "notifications", label: "Notificações", icon: Bell },
   { key: "greeting", label: "Mensagens de Saudação", icon: MessageSquareText },
@@ -112,6 +116,7 @@ export function SettingsWorkspace({ initial = "general" }: { initial?: Key }) {
         {active === "automations" && <AiAgentSettings />}
         {active === "integrations" && <IntegrationsSettingsPanel />}
         {active === "clinica" && <ClinicSystemSettings />}
+        {active === "gastos" && <LimiteGastosSettings />}
         {active === "permissions" && <PermissionsSettingsPanel />}
         {active === "notifications" && <NotificationsSettingsPanel />}
         {(active === "greeting" || active === "away") && (
