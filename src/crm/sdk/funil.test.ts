@@ -11,6 +11,15 @@ describe("origem do lead", () => {
     expect(origemDe("Instagram", true)).toBe("manual");
     expect(origemDe(null, false)).toBe("whatsapp");
   });
+
+  it("separa os anúncios do Google e da Meta pelos códigos de clique", () => {
+    expect(origemDe("site:landing", true, { gclid: "x", utm_source: "google" })).toBe("google_ads");
+    expect(origemDe("site:landing", true, { gad_source: "1" })).toBe("google_ads");
+    expect(origemDe("anuncio:meta", true, { ctwa_clid: "abc" })).toBe("meta_ads");
+    expect(origemDe("site:landing", true, { fbclid: "x" })).toBe("meta_ads");
+    expect(origemDe("site:landing", true, { utm_source: "ig" })).toBe("landing");
+    expect(origemDe(null, false, { gclid: "x" })).toBe("whatsapp");
+  });
 });
 
 describe("etapa do funil", () => {
