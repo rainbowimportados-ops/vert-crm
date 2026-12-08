@@ -64,6 +64,158 @@ function erroZernio(status: number, output: any) {
   return (typeof msg === "string" && msg) || `HTTP ${status}`;
 }
 
+// ---------- Modelos aprovados (retomar conversa com a janela fechada) ----------
+
+type Modelo = {
+  name: string;
+  language: string;
+  category: string;
+  body: string;
+  buttons: string[];
+  variaveis: number;
+};
+
+/** Modelos APROVADOS pela Meta para esta conta da Zernio, já no formato da tela. */
+async function modelosAprovados(accountId: string): Promise<Modelo[]> {
+  const url = `${ZERNIO_API}/whatsapp/templates?accountId=${encodeURIComponent(accountId)}&status=APPROVED`;
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${ZERNIO_API_KEY}` } });
+  const output = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(erroZernio(response.status, output));
+  const lista: any[] = output?.templates ?? output?.data?.templates ?? output?.data ?? [];
+  return (Array.isArray(lista) ? lista : [])
+    .filter((t) => String(t?.status ?? "").toUpperCase() === "APPROVED")
+    .map((t) => {
+      const comps: any[] = Array.isArray(t?.components) ? t.components : [];
+      const body = String(comps.find((c) => String(c?.type).toUpperCase() === "BODY")?.text ?? "");
+      const buttons = (comps.find((c) => String(c?.type).toUpperCase() === "BUTTONS")?.buttons ?? [])
+        .map((b: any) => String(b?.text ?? "")).filter(Boolean);
+      const nums = [...body.matchAll(/\{\{(\d+)\}\}/g)].map((m) => Number(m[1]));
+      return {
+        name: String(t?.name ?? ""),
+        language: String(t?.language ?? ""),
+        category: String(t?.category ?? ""),
+        body,
+        buttons,
+        variaveis: nums.length ? Math.max(...nums) : 0,
+      };
+    })
+    .filter((m) => m.name && m.body);
+}
+
+function preencherModelo(body: string, params: string[]) {
+  return body.replace(/\{\{(\d+)\}\}/g, (_, n) => params[Number(n) - 1] ?? "");
+}
+
+/**
+ * action "modelos": lista os modelos aprovados da conexão da conversa.
+ * type "template": envia um modelo aprovado. Só chega aqui depois que o
+ * atendente confirmou na tela o texto já preenchido.
+ */
+async function tratarModelo(auth: string, body: any) {
+  const conversationId = String(body.conversationId ?? "");
+  if (!conversationId) return json({ error: "missing conversationId" }, 400);
+
+  const userClient = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: auth } } });
+  const { data: userRes } = await userClient.auth.getUser();
+  const userId = userRes?.user?.id ?? null;
+  const { data: conv, error: convErr } = await userClient
+    .from("conversations")
+    .select("id, organization_id, connection_id, provider_conversation_id, contact:crm_contacts(phone)")
+    .eq("id", conversationId)
+    .maybeSingle();
+  if (convErr || !conv) return json({ error: "forbidden" }, 403);
+
+  const db = createClient(SUPABASE_URL, SERVICE_KEY);
+  const { data: connRow } = await db
+    .from("whatsapp_connections")
+    .select("provider, instance_id, channel")
+    .eq("organization_id", conv.organization_id)
+    .eq("id", conv.connection_id)
+    .maybeSingle();
+  const conn = connRow as any;
+  if (conn?.provider !== "zernio" || (conn?.channel ?? "whatsapp") !== "whatsapp" || !conn?.instance_id) {
+    return json({ ok: false, error: "Modelos só existem no WhatsApp oficial." }, 200);
+  }
+  if (!ZERNIO_API_KEY) return json({ ok: false, error: "Conexão Zernio sem chave de API configurada." }, 200);
+
+  let modelos: Modelo[];
+  try {
+    modelos = await modelosAprovados(conn.instance_id);
+  } catch (error) {
+    return json({ ok: false, error: `Não foi possível consultar os modelos: ${String((error as Error)?.message ?? error)}` }, 200);
+  }
+  if (body.action === "modelos") return json({ ok: true, modelos });
+
+  const nome = String(body.templateName ?? "");
+  const idioma = String(body.templateLanguage ?? "");
+  const modelo = modelos.find((m) => m.name === nome && (!idioma || m.language === idioma));
+  if (!modelo) return json({ ok: false, error: "Esse modelo ainda não está aprovado pela Meta." }, 200);
+
+  const params: string[] = (Array.isArray(body.templateParams) ? body.templateParams : [])
+    .map((v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 60));
+  if (params.length !== modelo.variaveis || params.some((v) => !v)) {
+    return json({ ok: false, error: "Preencha todos os campos do modelo." }, 200);
+  }
+  const phone = (conv as any).contact?.phone ?? "";
+  if (!phone) return json({ ok: false, error: "O contato não tem telefone." }, 200);
+
+  const texto = preencherModelo(modelo.body, params);
+  const nowIso = new Date().toISOString();
+  const { data: msg, error: insErr } = await db
+    .from("messages")
+    .insert({
+      organization_id: conv.organization_id,
+      conversation_id: conversationId,
+      direction: "out",
+      type: "text",
+      content: texto,
+      sender_user_id: userId,
+      delivery_status: "pending",
+      message_at: nowIso,
+    })
+    .select("id")
+    .single();
+  if (insErr) return json({ error: insErr.message }, 500);
+  await db.from("conversations")
+    .update({ last_message_preview: texto.slice(0, 120), last_message_at: nowIso })
+    .eq("id", conversationId);
+
+  const falhar = async (erro: string) => {
+    await db.from("messages").update({ delivery_status: "failed", delivery_error: erro.slice(0, 600) }).eq("id", msg.id);
+    return json({ ok: false, sent: false, messageId: msg.id, error: erro }, 200);
+  };
+  try {
+    // criar a conversa com modelo serve tanto para contato novo quanto para retomar
+    const response = await fetch(`${ZERNIO_API}/inbox/conversations`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${ZERNIO_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": msg.id,
+      },
+      body: JSON.stringify({
+        accountId: conn.instance_id,
+        participantId: telefoneInternacional(phone),
+        templateName: modelo.name,
+        templateLanguage: modelo.language,
+        templateParams: params,
+      }),
+    });
+    const output = await response.json().catch(() => ({}));
+    if (!response.ok) return await falhar(erroZernio(response.status, output));
+    const data = output?.data ?? output;
+    const providerId = data?.platformMessageId ?? data?.messageId ?? data?.message?.id ?? null;
+    await db.from("messages").update({ delivery_status: "sent", provider_message_id: providerId }).eq("id", msg.id);
+    const convZernio = data?.conversationId ?? data?.conversation?.id ?? null;
+    if (convZernio && convZernio !== (conv as any).provider_conversation_id) {
+      await db.from("conversations").update({ provider_conversation_id: convZernio }).eq("id", conv.id);
+    }
+    return json({ ok: true, sent: true, messageId: msg.id, providerMessageId: providerId, type: "template" });
+  } catch (error) {
+    return await falhar(String(error));
+  }
+}
+
 async function enviarPelaZernio(p: {
   db: ReturnType<typeof createClient>;
   conv: any;
@@ -140,6 +292,9 @@ Deno.serve(async (req) => {
   if (!auth) return json({ error: "unauthorized" }, 401);
 
   const body = await req.json().catch(() => ({}));
+  if (body.action === "modelos" || String(body.type ?? "").toLowerCase() === "template") {
+    return await tratarModelo(auth, body);
+  }
   const conversationId = body.conversationId as string;
   const type = ((body.type as string) || "text").toLowerCase();
   const textContent = ((body.content as string) ?? "").trim();

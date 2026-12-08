@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isDemoMode } from "./demo";
 import type { CrmMessage, MessageType } from "../sdk/types";
@@ -159,5 +159,78 @@ export function useSendMediaMessage() {
     await queryClient.invalidateQueries({
       queryKey: ["crm-messages", conversationId],
     });
+  };
+}
+
+// ---------- Modelos aprovados (WhatsApp oficial com a janela de 24 h fechada) ----------
+
+export interface ModeloWhatsApp {
+  name: string;
+  language: string;
+  category: string;
+  body: string;
+  buttons: string[];
+  variaveis: number;
+}
+
+/** Troca {{1}}, {{2}}… pelos valores, como a Meta vai mostrar ao contato. */
+export function preencherModelo(body: string, params: string[]) {
+  return body.replace(/\{\{(\d+)\}\}/g, (_, n) => params[Number(n) - 1] || `{{${n}}}`);
+}
+
+/** Primeiro nome, com só a inicial maiúscula ("MARIA SILVA" -> "Maria"). */
+export function primeiroNome(nome: string | null | undefined) {
+  const p = (nome ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!p || /\d/.test(p)) return "";
+  return p.charAt(0).toLocaleUpperCase("pt-BR") + p.slice(1).toLocaleLowerCase("pt-BR");
+}
+
+/** Lista os modelos já aprovados pela Meta para a conexão desta conversa. */
+export function useModelosWhatsApp(conversationId: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["crm-modelos-whatsapp", conversationId],
+    enabled: enabled && !!conversationId && !isDemoMode(),
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<ModeloWhatsApp[]> => {
+      const { data, error } = await supabase.functions.invoke("crm-send-message", {
+        body: { action: "modelos", conversationId },
+      });
+      if (error) throw error;
+      const r = (data ?? {}) as { ok?: boolean; error?: string; modelos?: ModeloWhatsApp[] };
+      if (r.ok === false) throw new Error(r.error || "Não foi possível consultar os modelos.");
+      return r.modelos ?? [];
+    },
+  });
+}
+
+/** Envia um modelo aprovado. Só é chamado depois da confirmação na tela. */
+export function useEnviarModelo() {
+  const queryClient = useQueryClient();
+  return async function enviarModelo(
+    conversationId: string,
+    modelo: ModeloWhatsApp,
+    params: string[],
+  ) {
+    if (isDemoMode()) return;
+    const localId = mostraJa(queryClient, conversationId, preencherModelo(modelo.body, params), "text");
+    try {
+      const { data, error } = await supabase.functions.invoke("crm-send-message", {
+        body: {
+          conversationId,
+          type: "template",
+          templateName: modelo.name,
+          templateLanguage: modelo.language,
+          templateParams: params,
+        },
+      });
+      if (error) throw error;
+      const result = (data ?? {}) as SendResult;
+      if (result.ok === false)
+        throw new Error(result.error || result.message || "Não foi possível enviar o modelo.");
+    } catch (erro) {
+      marcaFalha(queryClient, conversationId, localId);
+      throw erro;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["crm-messages", conversationId] });
   };
 }
