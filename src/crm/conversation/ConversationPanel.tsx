@@ -542,7 +542,7 @@ export function ConversationPanel({ conversation, onBack }: Props) {
             }}
           />
           {oficial && !janela.aberta ? (
-            <JanelaFechada />
+            <JanelaFechada conversationId={conversation.id} contactName={conversation.contact.name} />
           ) : (
           <MessageComposer
             onSend={handleSend}
