@@ -452,3 +452,15 @@ body:has(#admin-app) {
 .ops-dialog :is(.ops-timeline, .ws-timeline) { border-left-color: var(--ap-separator) !important; }
 .ops-dialog .ops-empty, .ops-dialog .ws-empty { border: 0 !important; border-radius: 12px !important; background: rgba(118, 118, 128, .06) !important; }
 .ops-dialog label { color: var(--ap-secondary) !important; font-size: 13px !important; font-weight: 500; }
+
+/* Cartão "Envio de quem agendou" ao Google Ads (painel Origens) */
+#admin-app .gads-card { margin-top: 20px; padding: 18px 20px; border-radius: var(--ap-radius); background: var(--ap-surface); box-shadow: var(--ap-shadow); }
+#admin-app .gads-card[hidden] { display: none; }
+#admin-app .gads-card h3 { margin: 0; font-size: 17px; font-weight: 600; color: var(--ap-label); }
+#admin-app .gads-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0; border-top: .5px solid var(--ap-separator); }
+#admin-app .gads-rotulo { flex: 0 0 130px; color: var(--ap-secondary); font-size: 13px; }
+#admin-app .gads-valor { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; padding: 6px 10px; border-radius: 8px; background: var(--ap-fill); color: var(--ap-label); font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+#admin-app .gads-passos { margin: 12px 0; color: var(--ap-secondary); font-size: 14px; }
+#admin-app .gads-passos summary { cursor: pointer; color: var(--ap-accent-strong); font-weight: 500; }
+#admin-app .gads-passos ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+@media (max-width: 560px) { #admin-app .gads-rotulo { flex-basis: 100%; } }

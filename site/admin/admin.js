@@ -5,6 +5,7 @@ mountWorkspace();
 
 import { initOperations } from './operations.js';
 import { initAvisos } from './avisos.js';
+import { initGoogleAds } from './google-ads.js';
 import { CABECALHO_CSV_CAMPANHA, COLUNAS_CAMPANHA, linhaCsvCampanha, resumoCampanha, textoBuscaCampanha, veioDeAnuncio } from './origem-campanha.js';
 import { initTabbar } from './tabbar.js';
 // Camada visual no padrão Apple: importada por último para valer sobre as demais folhas.
@@ -78,6 +79,7 @@ let leadDialogMode = 'edit';
 let operations = null;
 let workspace = null;
 let avisos = null;
+let googleAds = null;
 
 const blankItems = {
   units: () => ({ id: crypto.randomUUID(), name: 'Nova unidade', cep: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '', address: '', phone: '', contactUrl: '', contactButtonLabel: '', whatsappMessage: '', collectLead: true, mapsUrl: '', mapsQuery: '', website: '', active: true }),
@@ -310,6 +312,7 @@ function activatePanel(section, shouldScroll = false) {
   document.querySelector('.preview-pane').hidden = saveButton.hidden;
   operations?.activate(section);
   avisos?.activate(section);
+  googleAds?.activate(section);
   void workspace?.activate(section);
   if (section === 'links' && content) renderUnitContacts();
   const details = sectionDetails[section];
@@ -1204,5 +1207,6 @@ operations = initOperations({ supabase, refresh: loadLeads, activatePanel, getSe
 initTabbar();
 workspace = initWorkspace({supabase,getLeads:()=>contactLeads,getSession:()=>session,activatePanel,refresh:loadLeads});
 avisos = initAvisos({ supabase });
+googleAds = initGoogleAds({ supabase });
 start();
 
