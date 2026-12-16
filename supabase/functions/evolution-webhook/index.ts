@@ -397,12 +397,17 @@ Deno.serve(async (req) => {
   const db = createClient(SUPABASE_URL, SERVICE_KEY);
 
   const { data: conn } = await db.from("whatsapp_connections")
-    .select("id, organization_id, webhook_secret, instance_name, base_url, api_key, last_import_at")
+    .select("id, organization_id, webhook_secret, instance_name, base_url, api_key, last_import_at, espelho_de")
     .eq("id", connectionId).maybeSingle();
   if (!conn) return json({ error: "unknown connection" }, 404);
   if (conn.webhook_secret !== secret) return json({ error: "invalid secret" }, 401);
 
   const eventType = (payload.event || payload.type || "unknown").toString();
+  // Conexão espelho: o mesmo número já chega por outra fonte (a Zernio oficial). Ela só
+  // entrega mensagens e mídia na conversa da conexão principal; não importa contatos,
+  // não muda etiquetas e não dispara saudação, ausência, IA nem leitura de comprovante,
+  // para o atendimento se comportar igual, venha a mensagem por qual fonte vier.
+  const espelho = !!(conn as any).espelho_de;
 
   // Controle: atualiza o endereço do túnel (auto-heal).
   if (eventType === "crm.set_base_url" && typeof payload.base_url === "string" && /^https?:\/\//.test(payload.base_url)) {
@@ -417,7 +422,7 @@ Deno.serve(async (req) => {
     const status = state === "open" ? "connected" : state === "connecting" ? "connecting" : "disconnected";
     await db.from("whatsapp_connections").update({ status, last_status_at: new Date().toISOString() }).eq("id", conn.id);
     // Auto-import ao conectar (debounce 6h).
-    if (state === "open" && conn.base_url && (conn as any).api_key && conn.instance_name) {
+    if (!espelho && state === "open" && conn.base_url && (conn as any).api_key && conn.instance_name) {
       const li = (conn as any).last_import_at ? new Date((conn as any).last_import_at).getTime() : 0;
       if (Date.now() - li > 6 * 3600 * 1000) {
         await db.from("whatsapp_connections").update({ last_import_at: new Date().toISOString() }).eq("id", conn.id);
@@ -459,6 +464,7 @@ Deno.serve(async (req) => {
 
   // Etiquetas do WhatsApp (criadas/renomeadas ou aplicadas a um chat).
   if (eventType.toLowerCase().includes("label")) {
+    if (espelho) return json({ ok: true, event: eventType, ignored: "espelho" });
     const d = Array.isArray(payload.data) ? payload.data[0] : payload.data;
     const ev = eventType.toLowerCase();
     if (ev.includes("association")) {
@@ -504,13 +510,13 @@ Deno.serve(async (req) => {
     }
 
     // Saudação/ausência automáticas (independem de IA; o agente tem prioridade)
-    if (n.direction === "in" && msgId) {
+    if (!espelho && n.direction === "in" && msgId) {
       const autoTask = runAutoMessages(db, conn, n.phone, msgId as string);
       try { (globalThis as any).EdgeRuntime?.waitUntil ? (globalThis as any).EdgeRuntime.waitUntil(autoTask) : await autoTask; } catch { /* ignore */ }
     }
 
     // OCR financeiro independente do agente: imagens e PDFs viram comprovantes pendentes de revisão.
-    if (n.direction === "in" && msgId && (n.type === "image" || n.type === "document")) {
+    if (!espelho && n.direction === "in" && msgId && (n.type === "image" || n.type === "document")) {
       const receiptTask = fetch(`${SUPABASE_URL}/functions/v1/crm-receipt-ocr`, {
         method: "POST",
         headers: { Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
@@ -526,7 +532,7 @@ Deno.serve(async (req) => {
 
     // Agente de IA: mensagem recebida dispara o agente em segundo plano.
     // Ele mesmo decide se está ativado (interruptor geral + modo da conversa).
-    if (n.direction === "in" && msgId) {
+    if (!espelho && n.direction === "in" && msgId) {
       const aiTask = fetch(`${SUPABASE_URL}/functions/v1/crm-ai-agent`, {
         method: "POST",
         headers: { Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
