@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // Consent Mode v2: tudo negado até o aceite no aviso de privacidade.
+      // Precisa vir antes de qualquer tag do Google.
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500,
+      });
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icones/vert-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icones/vert-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icones/vert-apple-touch.png" />
+    <link rel="manifest" href="/cartao.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Vert" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="theme-color" content="#2b1b14" />
+    <meta name="description" content="Instituto Vert — odontologia estética em Franca e Ribeirão Preto. Agende sua avaliação." />
+    <meta property="og:title" content="Instituto Vert" />
+    <meta property="og:description" content="Ciência, beleza e excelência em equilíbrio." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/assets/marca/logo-circular-principal.png" />
+    <title>Instituto Vert — Contato e agendamento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/cartao/cartao.css" />
+  </head>
+  <body class="digital-card">
+    <a class="skip-link" href="#contato">Ir para os contatos</a>
+    <div class="card-frame shell" id="topo">
+      <header class="card-header" aria-label="Instituto Vert">
+        <a class="card-header__brand" href="#topo" aria-label="Instituto Vert — início">
+          <span class="official-wordmark" aria-hidden="true"></span>
+        </a>
+        <nav class="card-header__nav" aria-label="Navegação">
+          <a href="#contato">Contato</a><a href="#unidades">Unidades</a>
+        </nav>
+      </header>
+      <main id="card-main">
+        <section class="profile" aria-labelledby="titulo">
+          <div class="profile__photo">
+            <img src="/assets/cartao/dra-anita.webp" alt="Dra. Anita Almeida sorrindo" width="1200" height="1800" fetchpriority="high" />
+            <div class="profile__gradient" aria-hidden="true"></div>
+            <div class="profile__identity">
+              <div class="identity-meta"><p>Instituto Vert</p><h1 id="titulo">Instituto Vert</h1><span>Franca • Ribeirão Preto</span></div>
+              <p class="profile__slogan">Transformando vidas<br />através de sorrisos</p>
+            </div>
+          </div>
+          <div class="profile__content" id="contato">
+            <div class="intro sr-only"><p class="eyebrow">Agende sua avaliação</p><h2 id="cms-headline">Como podemos cuidar do seu sorriso?</h2><p id="cms-description">Escolha a unidade e fale com nossa equipe.</p></div>
+            <div class="whatsapp-actions" aria-label="Atendimento pelo WhatsApp">
+              <button class="contact-button contact-button--primary" type="button" data-open-contact-router>
+                <span class="contact-button__icon" aria-hidden="true">◉</span><span><strong>Falar no WhatsApp</strong></span><span class="contact-button__arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="service-actions" id="service-actions" aria-label="Como podemos ajudar"></div>
+          </div>
+        </section>
+
+        <section class="units" id="unidades" aria-labelledby="unidades-titulo">
+          <div class="section-title"><p class="eyebrow">Franca • Ribeirão Preto</p><h2 id="unidades-titulo">Qual unidade é mais perto de você?</h2></div>
+          <div class="unit-grid" aria-label="Escolha uma unidade"></div>
+        </section>
+
+        <section class="unit-detail" id="unit-detail" aria-live="polite" hidden>
+          <button class="unit-detail__back" type="button" data-unit-back>← <span>Voltar para as unidades</span></button>
+          <span class="official-wordmark unit-detail__brand" aria-hidden="true"></span>
+          <h2 id="unit-detail-title"></h2>
+          <p id="unit-detail-address" class="unit-detail__address"></p>
+          <div class="unit-detail__cover"><img id="unit-detail-image" src="" alt="" /></div>
+          <div class="unit-detail__gallery" id="unit-detail-gallery"></div>
+          <div class="unit-detail__actions" id="unit-detail-actions"></div>
+          <p class="unit-detail__other">Conheça também <button type="button" id="unit-other"></button></p>
+        </section>
+
+        <div class="card-extras" id="card-extras">
+          <section class="published-case" id="resultados-cartao" aria-labelledby="resultados-cartao-titulo" hidden><div class="section-title"><p class="eyebrow">Antes e depois</p><h2 id="resultados-cartao-titulo">Resultados reais</h2></div><div class="published-case__pair" id="resultados-cartao-par"></div><p class="published-case__note">Fotografias originais, sem simulação. Cada caso é único.</p><a class="published-case__link" href="/#resultados">Ver mais casos no site <span aria-hidden="true">→</span></a></section>
+          <section class="campaigns" id="campanhas" aria-labelledby="campanhas-titulo" hidden><div class="section-title"><p class="eyebrow">Novidades</p><h2 id="campanhas-titulo">Campanhas e promoções</h2></div><div class="campaign-grid" id="campaign-list"></div></section>
+          <section class="testimonials" id="depoimentos" aria-labelledby="depoimentos-titulo" hidden><div class="section-title"><p class="eyebrow">Experiências</p><h2 id="depoimentos-titulo">O que nossos pacientes dizem</h2></div><div class="testimonial-grid" id="testimonial-list"></div></section>
+          <section class="formations" id="formacoes" aria-labelledby="formacoes-titulo" hidden><div class="section-title formation-title"><div><p class="eyebrow" id="formations-eyebrow">Educação Vert</p><h2 id="formacoes-titulo">Cursos para dentistas</h2></div><p id="formations-description"></p></div><div class="formation-grid" id="formation-list"></div></section>
+          <section class="dentist-link" aria-label="Outros conteúdos para dentistas" hidden><div><p class="eyebrow">Para profissionais</p><h2>Mais conteúdos Vert</h2></div><div></div></section>
+        </div>
+      </main>
+      <footer class="card-footer">
+        <p class="card-footer__title">Fale com a nossa equipe</p>
+        <div class="quick-links" aria-label="Contatos e redes sociais">
+          <a href="https://www.instagram.com/institutovert.br" target="_blank" rel="noopener noreferrer" data-track="instagram"><strong>Instagram</strong><small>@institutovert.br</small></a>
+          <a href="https://www.instagram.com/dra.anitaalmeida" target="_blank" rel="noopener noreferrer" data-track="instagram_anita"><strong>Dra. Anita</strong><small>@dra.anitaalmeida</small></a>
+          <a href="#unidades"><strong>Unidades</strong><small>Franca e Ribeirão</small></a>
+          <a href="/instituto-vert.vcf" download data-track="salvar_contato"><strong>Salvar contato</strong><small>No celular</small></a>
+        </div>
+        <div class="card-footer__base"><span class="official-wordmark" aria-hidden="true"></span><p>Ciência, beleza e excelência em equilíbrio.</p><small>© <span id="year"></span> Instituto Vert · <button class="privacy-settings" type="button" data-privacy-settings>Privacidade e dados</button></small></div>
+      </footer>
+    </div>
+    <button class="floating-whatsapp" id="whatsapp-router-trigger" type="button" data-open-contact-router><span>Falar no WhatsApp</span></button>
+
+    <dialog class="contact-router" id="contact-router" aria-labelledby="contact-router-title"><div class="contact-router__content"><button class="lead-dialog__close" type="button" data-close-contact-router aria-label="Fechar">×</button><p class="eyebrow">Atendimento direcionado</p><h2 id="contact-router-title">Como podemos ajudar?</h2><p>Escolha uma opção para falar com a equipe certa.</p><div class="contact-router__options" id="contact-router-options"></div></div></dialog>
+
+    <dialog class="lead-dialog" id="lead-dialog" aria-labelledby="lead-dialog-title">
+      <form class="lead-form" id="lead-form">
+        <button class="lead-dialog__close" type="button" data-close-lead aria-label="Fechar">×</button>
+        <div class="lead-progress" role="progressbar" aria-label="Etapa do contato" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1"><span></span><span></span></div>
+        <p class="eyebrow" id="lead-dialog-eyebrow">Contato rápido</p>
+        <h2 id="lead-dialog-title">Vamos conversar?</h2>
+        <p id="lead-dialog-description">Seu nome e WhatsApp para começar.</p>
+        <div class="lead-form__step" id="lead-step-one">
+          <div class="lead-form__section">
+            <span class="lead-form__section-title">Só o essencial</span>
+            <label>Como podemos chamar você?<input id="lead-name" name="name" autocomplete="name" maxlength="100" required /></label>
+            <label>Seu WhatsApp com DDD<input id="lead-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="(16) 99999-9999" required /></label>
+          </div>
+          <p class="lead-form__feedback" id="lead-step-feedback" role="status"></p>
+          <button class="lead-form__next" id="lead-next" type="button">Continuar <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="lead-form__step" id="lead-step-two" hidden>
+          <button class="lead-form__back" type="button" data-lead-back>← Voltar</button>
+        <div class="lead-form__section" id="patient-lead-fields" hidden>
+          <span class="lead-form__section-title">Seu atendimento</span>
+          <label>O que você procura?
+            <select name="patientInterest" required disabled><option value="">Selecione</option><option value="Lentes em resina">Lentes em resina</option><option value="Consulta clínica">Consulta clínica</option><option value="Retorno ou acompanhamento">Retorno ou acompanhamento</option><option value="Outro atendimento">Outro atendimento</option></select>
+          </label>
+          <label>Qual unidade prefere?
+            <select name="patientUnit" required disabled><option value="">Selecione</option><option value="Franca">Franca</option><option value="Ribeirão Preto">Ribeirão Preto</option></select>
+          </label>
+        </div>
+        <div class="lead-form__section" id="professional-lead-fields" hidden>
+          <span class="lead-form__section-title">Sobre você</span>
+          <label>Sua atuação
+            <select name="professionalRole" required disabled><option value="">Selecione</option><option value="dentista">Dentista</option><option value="estudante">Estudante de Odontologia</option><option value="outro">Outro profissional da área odontológica</option><option value="saude" hidden disabled>Profissional da saúde</option></select>
+          </label>
+          <label id="health-profession-field" hidden>Qual é a sua profissão na saúde?<input name="healthProfession" maxlength="80" placeholder="Ex.: Fisioterapeuta" required disabled /></label>
+        </div>
+        <div class="lead-form__section" id="formation-lead-fields" hidden>
+          <span class="lead-form__section-title">Seu interesse</span>
+          <label>Qual assunto interessa?
+            <select name="courseInterest" required disabled><option value="">Selecione</option><option value="Lentes em resina">Lentes em resina</option><option value="Estética odontológica">Estética odontológica</option><option value="Mentoria prática">Mentoria prática</option><option value="Outros cursos">Outros cursos</option></select>
+          </label>
+        </div>
+        <div class="lead-form__section" id="rental-lead-fields" hidden>
+          <span class="lead-form__section-title">Sua sala</span>
+          <label>Para qual atendimento precisa da sala?<input name="rentalPurpose" maxlength="120" placeholder="Ex.: consultas, estética, avaliação" required disabled /></label>
+        </div>
+        <div class="lead-form__section" id="friends-lead-fields" hidden>
+          <span class="lead-form__section-title">Seu interesse</span>
+          <label>O que gostaria de acompanhar?
+            <select name="friendsInterest" required disabled><option value="">Selecione</option><option value="Bastidores clínicos">Bastidores clínicos</option><option value="Dicas e técnicas">Dicas e técnicas</option><option value="Cursos e eventos">Cursos e eventos</option><option value="Tudo isso">Tudo isso</option></select>
+          </label>
+        </div>
+        <div class="lead-more">
+          <div class="lead-more__fields">
+            <div class="lead-more__group" id="patient-extra-fields" hidden>
+              <label><span>Sua profissão <small>opcional</small></span><input name="patientProfession" maxlength="100" placeholder="Ex.: professora" disabled /></label>
+              <label>Já é paciente do Instituto Vert?
+                <select name="patientStatus" disabled><option value="">Selecione</option><option value="novo">Ainda não</option><option value="atual">Sim, já sou paciente</option></select>
+              </label>
+            </div>
+            <div class="lead-more__group" id="professional-extra-fields" hidden>
+              <label><span><span id="professional-city-label">Cidade onde atua ou estuda</span> <small>opcional</small></span><input name="professionalCity" maxlength="80" placeholder="Ex.: Ribeirão Preto" disabled /></label>
+            </div>
+            <div class="lead-more__group" id="formation-extra-fields" hidden>
+              <label>Já fez algum curso na área?
+                <select name="hasPreviousCourse" disabled><option value="">Selecione</option><option value="yes">Sim</option><option value="no">Não</option></select>
+              </label>
+            </div>
+            <div class="lead-more__group" id="rental-extra-fields" hidden>
+              <label>Frequência de uso
+                <select name="rentalFrequency" disabled><option value="">Ainda não sei</option><option value="pontual">Uso pontual</option><option value="semanal">Semanalmente</option><option value="mensal">Mensalmente</option></select>
+              </label>
+            </div>
+            <label><span>Seu Instagram <small>opcional</small></span><input id="lead-instagram" name="instagram" autocomplete="off" autocapitalize="none" maxlength="31" placeholder="@seuusuario" /></label>
+          </div>
+        </div>
+        <p class="lead-form__privacy-note">Ao enviar, você pede que a equipe use os dados informados para responder ao contato. <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de privacidade</a>.</p>
+        <p class="lead-form__feedback" id="lead-feedback" role="status"></p>
+        <button class="lead-form__submit" type="submit">Falar com a equipe <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-dialog-title" aria-describedby="privacy-dialog-description"><form class="privacy-form" id="privacy-form"><span class="privacy-form__brand" aria-hidden="true"></span><span class="privacy-form__eyebrow">Sua escolha</span><h2 id="privacy-dialog-title">Cookies e proteção de dados</h2><p id="privacy-dialog-description">Usamos armazenamento necessário para lembrar sua escolha. Se aceitar os recursos opcionais, registramos acessos, origem e cliques apenas para medir e melhorar o site e o atendimento. No cartão, eles podem ser associados ao navegador e ao Instagram, caso você o informe depois. Também usamos Google Analytics e Google Ads para medir visitas e campanhas. Você pode continuar sem métricas.</p><p>Nome e WhatsApp são pedidos só quando você decide falar com a equipe, e usados apenas para responder ao pedido. Origem e campanha só acompanham o contato se você aceitar as métricas.</p><a href="/privacidade" target="_blank" rel="noopener noreferrer">Ler a política de privacidade</a><div class="privacy-form__actions"><button class="privacy-form__accept" type="submit">Aceitar todos os opcionais</button><button class="privacy-form__decline" type="button" data-privacy-decline>Continuar sem métricas</button></div><p class="privacy-form__hint">Você pode mudar sua escolha em “Privacidade e dados”, no rodapé.</p></form></dialog>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>

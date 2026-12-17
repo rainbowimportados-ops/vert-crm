@@ -1,8 +1,21 @@
-# VERT CRM
+# Instituto Vert — repositório único
 
-CRM de WhatsApp do Instituto Vert: conversas, contatos, leads, etiquetas, respostas rápidas, campanhas e relatórios, com o WhatsApp conectado pela Evolution API.
+Tudo o que a Vert opera hoje mora aqui, sobre um banco só (Supabase `xiskevunqbvmoclygppc`).
 
-App independente, separado do VertControl.
+| Pasta | O que é | Publicado em |
+|---|---|---|
+| `src/` (raiz) | CRM de vendas: WhatsApp (Zernio + Evolution), funil, ativação de pacientes, campanhas, IA | projeto Vercel `vert-crm` |
+| `site/` | Landing, cartão digital (`/cartao`) e painel `/admin` (leads, origens, Google Ads) | projeto Vercel `instituto-vert` (Root Directory = `site`) — institutovert.app |
+| `supabase/` | Migrações e edge functions do CRM **e** do site. Única fonte do banco | Supabase |
+| `conhecimento/` | O "cérebro" da clínica (antigo repo vert-cerebro): serviços, preços, regras, tom de voz, decisões. Fonte das IAs | gerado por `python3 conhecimento/ferramentas/gerar_contexto.py` |
+| `docs/sante/` | Mapeamento do Santé (rotas, agenda) para o conector `crm-clinica` | — |
+| `docs/especificacao/financeiro-estoque/` | Especificação do controle financeiro e de estoque interno (vinda do sistema-odonto). Ainda não implementado | — |
+
+Repositórios antigos absorvidos aqui (só leitura, para arquivar): Landing-page-anita-vert, vert-cerebro, vertcontrol, vert-clinica, vert_clinic_system, sistema-odonto.
+
+## CRM
+
+CRM de WhatsApp do Instituto Vert: conversas, contatos, leads, etiquetas, respostas rápidas, campanhas e relatórios.
 
 ## Banco
 

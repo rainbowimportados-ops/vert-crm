@@ -1,0 +1,82 @@
+.sorrisos-cabecalho{display:flex;align-items:end;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.sorrisos-escolhas{display:flex;flex-wrap:wrap;gap:.5rem;margin:2rem 0 1.25rem}
+.sorrisos-escolhas button{min-height:44px;padding:.65rem 1rem;border:1px solid rgb(var(--cor-borda-forte));border-radius:999px;font-size:.875rem;color:rgb(var(--cor-conteudo));background:rgb(var(--cor-superficie));transition:background-color 160ms}
+.sorrisos-escolhas button[aria-pressed=true]{color:rgb(var(--cor-conteudo-inverso));background:rgb(var(--cor-marca-forte));border-color:rgb(var(--cor-marca-forte))}
+.sorriso-comparador{width:100%;max-width:880px;margin:0 auto}
+.sorrisos-grid .result-bento{grid-column:auto;grid-row:auto}
+.sorrisos-grid .resultado-card--video video{height:auto;min-height:0;aspect-ratio:1642/1024;object-fit:contain}
+.sorriso-card .sorriso-janela{border-radius:0}
+.sorriso-janela{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;background:rgb(var(--cor-superficie-suave));touch-action:pan-y;user-select:none;cursor:ew-resize}
+.sorriso-metade{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sorriso-metade img{position:absolute;top:0;left:0;width:100%;height:200%;max-width:none;object-fit:cover;pointer-events:none}
+.sorriso-depois img{top:-100%}
+
+.caso-destaque__titulo{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-.02em;font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.15;color:rgb(var(--cor-conteudo))}
+.caso-completo{padding:1.25rem;border-radius:1.25rem}
+.caso-completo__cabecalho{display:grid;gap:.5rem;margin-bottom:1.25rem}
+.caso-completo__grade{display:grid;gap:1.5rem}
+.caso-completo__grade>section{min-width:0}
+.caso-completo__subtitulo{margin-bottom:.75rem;font-size:.8125rem;font-weight:600;color:rgb(var(--cor-conteudo-suave))}
+.caso-completo .sorriso-comparador{max-width:none}
+.caso-miniaturas{display:flex;gap:.5rem;margin-top:.75rem;overflow-x:auto;padding-bottom:.25rem;scrollbar-width:thin}
+.caso-miniaturas button{position:relative;flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;overflow:hidden;border:2px solid transparent;border-radius:12px;background:rgb(var(--cor-superficie-suave));opacity:.7;transition:opacity 160ms,border-color 160ms}
+.caso-miniaturas button[aria-pressed=true]{border-color:rgb(var(--cor-marca-forte));opacity:1}
+.caso-miniaturas button:focus-visible{outline:2px solid rgb(var(--cor-marca-forte));outline-offset:2px}
+.caso-miniaturas img{width:100%;height:100%;object-fit:cover}
+@media(min-width:768px){.caso-completo{padding:2rem}}
+@media(min-width:1024px){.caso-completo__grade{grid-template-columns:1fr 1fr;align-items:start}}
+@media(prefers-reduced-motion:reduce){.caso-miniaturas button{transition:none}}
+.sobre-retrato{position:relative;overflow:hidden;aspect-ratio:4/5;max-width:520px;margin:0 auto;border-radius:28px;background:radial-gradient(120% 90% at 20% 10%,rgb(var(--cor-superficie-inversa-suave)),rgb(var(--cor-superficie-inversa)));box-shadow:0 40px 80px -48px rgb(0 0 0/.55)}
+.sobre-retrato img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.sobre-retrato__vazio{position:absolute;inset:0;display:grid;place-items:center}
+.sobre-retrato__legenda{position:absolute;left:16px;right:16px;bottom:16px;display:grid;gap:4px;padding:16px 18px;border:1px solid rgb(255 255 255/.22);border-radius:18px;background:linear-gradient(135deg,rgb(255 255 255/.16),rgb(255 255 255/.05));-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.cursos-painel{background:linear-gradient(145deg,rgb(255 255 255/.14),rgb(255 255 255/.03))}
+
+/* Comparador no estilo editorial: rótulos, divisor e controles de vidro sobre a foto. */
+.sorriso-rotulos{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+.sorriso-rotulos span{padding:5px 10px;border:1px solid rgb(255 255 255/.22);border-radius:999px;background:rgb(43 27 20/.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:.61rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase}
+.sorriso-divisor{position:absolute;top:0;bottom:0;width:2px;background:rgb(255 255 255/.92);transform:translateX(-50%);pointer-events:none;z-index:2;box-shadow:0 0 12px rgb(0 0 0/.18)}
+.sorriso-divisor span{position:absolute;top:45%;left:50%;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgb(255 255 255/.7);border-radius:50%;transform:translate(-50%,-50%);background:rgb(255 255 255/.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgb(var(--cor-conteudo));box-shadow:0 6px 18px rgb(0 0 0/.18);font-size:1.05rem;letter-spacing:.1em}
+.sorriso-barra{display:flex;gap:2px;width:max-content;max-width:100%;margin:.75rem auto 0;padding:4px;border:1px solid rgb(var(--cor-borda-forte));border-radius:999px;background:rgb(var(--cor-superficie));cursor:default}
+.sorriso-barra button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.45rem .95rem;border-radius:999px;color:rgb(var(--cor-conteudo));font-size:.8125rem;white-space:nowrap;transition:background-color 160ms}
+.sorriso-barra button:hover{background:rgb(var(--cor-superficie-suave))}
+.sorriso-barra button:disabled{opacity:.55;cursor:wait}
+.sorriso-janela{border-radius:22px;box-shadow:0 30px 60px -36px rgb(43 27 20/.55)}
+/* Os controles ficam abaixo da foto, para não cobrir o sorriso. Em telas estreitas ocupam toda a largura. */
+.sorriso-janela{container-type:inline-size}
+.sorriso-barra .rotulo-curto{display:none}
+@container (max-width:620px){
+  .sorriso-rotulos{inset:9px 9px auto}
+  .sorriso-rotulos span{padding:4px 8px;font-size:.56rem}
+}
+.sorriso-card .sorriso-janela{border-radius:0;box-shadow:none}
+.rosto-janela{aspect-ratio:4/5;cursor:ew-resize}
+.rosto-camada{position:absolute;inset:0;overflow:hidden}
+.rosto-camada img{position:absolute;max-width:none;height:auto;user-select:none;-webkit-user-drag:none}
+/* Linha fina, sem botão no meio: o quadro inteiro é a área de arrastar. */
+.sorriso-divisor--sutil{width:1.5px;background:rgb(255 255 255/.85);box-shadow:0 0 0 .5px rgb(0 0 0/.08),0 0 14px rgb(0 0 0/.25)}
+@media(max-width:640px){.detalhes-comparador .sorriso-janela,.caso-completo .sorriso-janela:not(.rosto-janela){aspect-ratio:4/3!important}}
+
+@media(max-width:640px){.sorriso-barra{width:100%;justify-content:space-between}.sorriso-barra button{flex:1;padding:.4rem .35rem;font-size:.75rem;gap:.3rem}.sorriso-barra .rotulo-longo{display:none}.sorriso-barra .rotulo-curto{display:inline}}
+
+/* Caso completo: abas só no celular; no computador as duas vistas lado a lado. */
+.caso-completo__abas{display:none}
+@media(max-width:1023px){
+  .caso-completo__abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:.9rem;padding:4px;border:1px solid rgb(var(--cor-borda-forte));border-radius:14px;background:rgb(var(--cor-superficie))}
+  .caso-completo__abas button{min-height:44px;border-radius:10px;font-size:.85rem;color:rgb(var(--cor-conteudo-suave))}
+  .caso-completo__abas button[aria-selected=true]{background:rgb(var(--cor-marca-forte));color:rgb(var(--cor-conteudo-inverso))}
+  .caso-completo__grade[data-aba=perto]>section:nth-child(2),.caso-completo__grade[data-aba=rosto]>section:nth-child(1){display:none}
+  .caso-completo__subtitulo{display:none}
+}
+.caso-completo__cabecalho{margin-bottom:.9rem}
+
+@media(min-width:1024px){.caso-completo__grade--uma{grid-template-columns:1fr}}
+
+/* O comparador pode ficar estreito (foto de resolução menor não é esticada):
+   a barra encurta o rótulo do meio para caber sem vazar. */
+.sorriso-comparador{container-type:inline-size}
+@container (max-width: 470px){
+  .sorriso-barra .rotulo-longo{display:none}
+  .sorriso-barra .rotulo-curto{display:inline}
+  .sorriso-barra button{padding-inline:.7rem}
+}

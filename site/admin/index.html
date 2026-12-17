@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icones/painel-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icones/painel-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icones/painel-apple-touch.png" />
+    <link rel="manifest" href="/admin.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Vert Painel" />
+    <meta name="theme-color" content="#2b1b14" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Painel administrativo — Instituto Vert</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+    <link rel="stylesheet" href="/admin/metrics.css" />
+    <link rel="stylesheet" href="/admin/enhancements.css" />
+    <link rel="stylesheet" href="/admin/design-system.css" />
+  </head>
+  <body>
+    <main class="login-screen" id="login-screen">
+      <section class="login-card">
+        <img src="/assets/logo-principal-marrom.jpeg" alt="Instituto Vert" width="180" height="180" />
+        <p class="eyebrow">Área restrita</p>
+        <h1>Seu espaço de gestão</h1>
+        <p>Entre para acompanhar contatos e atualizar o site e o cartão.</p>
+        <form id="login-form">
+          <label for="email">E-mail autorizado</label>
+          <input id="email" name="email" type="email" value="diretoria@institutovert.com.br" required autocomplete="username" />
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" minlength="8" autocomplete="current-password" required />
+          <button type="submit">Entrar no painel</button>
+          <button class="login-secondary" id="first-access" type="button">Primeiro acesso por e-mail</button>
+        </form>
+        <p class="feedback" id="login-feedback" role="status"></p>
+        <a class="back-link" href="/cartao">← Voltar ao cartão</a>
+      </section>
+    </main>
+
+    <main class="login-screen" id="password-setup-screen" hidden>
+      <section class="login-card">
+        <img src="/assets/logo-principal-marrom.jpeg" alt="Instituto Vert" width="180" height="180" />
+        <p class="eyebrow">Primeiro acesso validado</p>
+        <h1>Cadastre sua senha</h1>
+        <p>Crie a senha que será usada nos próximos acessos à gestão.</p>
+        <form id="password-setup-form">
+          <label for="new-password">Nova senha</label>
+          <input id="new-password" name="new-password" type="password" minlength="8" autocomplete="new-password" required />
+          <label for="confirm-password">Confirme a nova senha</label>
+          <input id="confirm-password" name="confirm-password" type="password" minlength="8" autocomplete="new-password" required />
+          <p class="password-hint">Use pelo menos 8 caracteres.</p>
+          <button type="submit">Cadastrar senha e continuar</button>
+        </form>
+        <p class="feedback" id="password-setup-feedback" role="status"></p>
+      </section>
+    </main>
+
+    <div class="app" id="admin-app" data-active-section="visao-geral" hidden>
+      <aside class="sidebar">
+        <a class="sidebar__brand" href="/cartao" aria-label="Abrir cartão digital">
+          <picture>
+            <source media="(max-width: 760px)" srcset="/assets/logo-horizontal-oficial.jpeg" />
+            <img src="/assets/logo-secundaria-marrom.jpeg" alt="Instituto Vert" width="220" height="180" />
+          </picture>
+        </a>
+        <nav aria-label="Seções do painel">
+          <span class="nav-group-label">Atendimento</span>
+          <button class="nav-link is-active" data-section="visao-geral"><span aria-hidden="true">⌂</span>Visão geral</button>
+          <button class="nav-link" data-section="contatos"><span aria-hidden="true">◉</span>Leads</button>
+          <button class="nav-link" data-section="pipeline"><span aria-hidden="true">▥</span>Pipeline</button>
+          <button class="nav-link" data-section="avaliacoes"><span aria-hidden="true">◇</span>Avaliações</button>
+          <button class="nav-link" data-section="pacientes"><span aria-hidden="true">♙</span>Pacientes interessados</button>
+          <button class="nav-link" data-section="agenda"><span aria-hidden="true">▦</span>Agenda</button>
+          <button class="nav-link" data-section="acessos"><span aria-hidden="true">◎</span>Instagram e acessos</button>
+          <button class="nav-link" data-section="campanhas-crm"><span aria-hidden="true">✦</span>Campanhas</button>
+          <button class="nav-link" data-section="origens"><span aria-hidden="true">↗</span>Origens</button>
+          <button class="nav-link" data-section="relatorios"><span aria-hidden="true">▤</span>Relatórios</button>
+          <span class="nav-group-label">Site e cartão</span>
+          <button class="nav-link" data-section="site"><span aria-hidden="true">▣</span>Editar site</button>
+          <button class="nav-link" data-section="casos"><span aria-hidden="true">◐</span>Antes e depois</button>
+          <button class="nav-link" data-section="empresa"><span aria-hidden="true">◇</span>Dados da empresa</button>
+          <button class="nav-link" data-section="unidades"><span aria-hidden="true">⌖</span>Unidades</button>
+          <button class="nav-link" data-section="links"><span aria-hidden="true">↗</span>WhatsApp e contatos</button>
+          <span class="nav-group-label">Conteúdo</span>
+          <button class="nav-link" data-section="formacoes"><span aria-hidden="true">▤</span>Formações e cursos</button>
+          <button class="nav-link" data-section="campanhas"><span aria-hidden="true">✦</span>Promoções do cartão</button>
+          <button class="nav-link" data-section="depoimentos"><span aria-hidden="true">“</span>Depoimentos</button>
+          <span class="nav-group-label">Administração</span>
+          <button class="nav-link" data-section="avisos"><span aria-hidden="true">◔</span>Avisos</button>
+          <button class="nav-link" data-section="equipe"><span aria-hidden="true">♙</span>Equipe e acesso</button>
+        </nav>
+        <label class="mobile-section-picker" for="mobile-section-nav">
+          <span>Área do painel</span>
+          <select id="mobile-section-nav" aria-label="Escolha a área do painel">
+            <option value="visao-geral">Visão geral</option>
+            <option value="pipeline">Pipeline</option>
+            <option value="avaliacoes">Avaliações</option>
+            <option value="pacientes">Pacientes interessados</option>
+            <option value="agenda">Agenda</option>
+            <option value="campanhas-crm">Campanhas</option>
+            <option value="origens">Origens</option>
+            <option value="relatorios">Relatórios</option>
+            <option value="equipe">Equipe e acesso</option>
+            <option value="site">Editar site</option>
+            <option value="casos">Antes e depois</option>
+            <option value="acessos">Instagram e acessos</option>
+            <option value="contatos">Leads</option>
+            <option value="empresa">Dados da empresa</option>
+            <option value="unidades">Unidades</option>
+            <option value="links">WhatsApp e contatos</option>
+            <option value="formacoes">Formações e cursos</option>
+            <option value="campanhas">Promoções do cartão</option>
+            <option value="depoimentos">Depoimentos</option>
+          </select>
+        </label>
+        <button class="logout" id="logout">Sair</button>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="topbar__title"><p class="eyebrow" id="workspace-context">Painel administrativo</p><h1 id="workspace-title">Visão geral</h1></div>
+          <div class="topbar__actions">
+            <span class="save-status" id="save-status">Tudo salvo</span>
+            <a class="button button--ghost" href="/" target="_blank" rel="noopener">Ver site</a>
+            <a class="button button--ghost" href="/cartao" target="_blank" rel="noopener">Ver cartão</a>
+            <button class="button" id="save">Salvar alterações</button>
+          </div>
+        </header>
+
+        <div class="editor-grid">
+          <form class="editor" id="content-form">
+            <section class="panel is-active" data-panel="visao-geral">
+              <div class="panel__heading overview-heading"><div><p class="eyebrow">Atendimento e captação</p><h2>Visão geral</h2><p>Acompanhe os principais indicadores do Instituto Vert.</p></div><label class="overview-period-label">Período <select id="overview-period" aria-label="Período da visão geral"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></label></div>
+              <div class="ops-dashboard" id="ops-dashboard"></div>
+            </section>
+
+            <section class="panel" data-panel="acessos">
+              <div class="panel__heading"><div><p class="eyebrow">Com consentimento</p><h2>Instagram e acessos</h2></div><button type="button" class="small-action" id="refresh-accesses">Atualizar</button></div>
+              <p class="helper">Veja quem apenas abriu o cartão, quem clicou e qual botão foi usado. O @ aparece somente quando foi informado pela própria pessoa.</p>
+              <details class="access-insights"><summary>Indicadores de acesso ao cartão <span>Visualizações, cliques e perfil informado</span></summary>
+              <div class="metric-grid">
+                <article class="metric-card metric-card--primary"><small>Visitantes</small><strong id="metric-visitors">—</strong><span class="metric-card__caption">Pessoas únicas autorizadas</span></article>
+                <article class="metric-card"><small>Visualizações</small><strong id="metric-views">—</strong><span class="metric-card__caption">Aberturas do cartão</span></article>
+                <article class="metric-card"><small>Cliques</small><strong id="metric-clicks">—</strong><span class="metric-card__caption">Ações nos botões</span></article>
+                <article class="metric-card metric-card--whatsapp"><small>Contatos</small><strong id="metric-leads">—</strong><span class="metric-card__caption">Cadastros enviados</span></article>
+              </div>
+              <section class="overview-funnel" aria-labelledby="overview-funnel-title">
+                <div class="overview-section-heading"><div><p class="eyebrow">Jornada</p><h3 id="overview-funnel-title">Do acesso ao contato</h3></div><button type="button" class="text-action" data-jump-panel="acessos">Ver lista completa →</button></div>
+                <div class="overview-funnel__steps">
+                  <article><span>1</span><div><small>Só visualizaram</small><strong id="overview-viewed">—</strong></div></article>
+                  <article><span>2</span><div><small>Clicaram em botão</small><strong id="overview-clicked">—</strong></div></article>
+                  <article><span>3</span><div><small>Enviaram contato</small><strong id="overview-contacted">—</strong></div></article>
+                </div>
+              </section>
+              <div class="overview-grid">
+                <section class="overview-card" aria-labelledby="overview-buttons-title"><div class="overview-section-heading"><div><p class="eyebrow">Interações</p><h3 id="overview-buttons-title">Botões mais clicados</h3></div></div><div class="ranking-list" id="overview-buttons"><p class="overview-empty">Carregando…</p></div></section>
+                <section class="overview-card" aria-labelledby="overview-hours-title"><div class="overview-section-heading"><div><p class="eyebrow">Horários</p><h3 id="overview-hours-title">Quando acessam</h3></div></div><div class="ranking-list" id="overview-hours"><p class="overview-empty">Carregando…</p></div></section>
+                <section class="overview-card" aria-labelledby="overview-age-title"><div class="overview-section-heading"><div><p class="eyebrow">Dados informados</p><h3 id="overview-age-title">Faixa etária</h3></div></div><div class="ranking-list" id="overview-age"><p class="overview-empty">Sem dados informados</p></div></section>
+                <section class="overview-card" aria-labelledby="overview-gender-title"><div class="overview-section-heading"><div><p class="eyebrow">Dados informados</p><h3 id="overview-gender-title">Sexo</h3></div></div><div class="ranking-list" id="overview-gender"><p class="overview-empty">Sem dados informados</p></div></section>
+              </div>
+              <div class="analytics-note"><strong>Leitura correta dos dados</strong><p>Idade, sexo e @Instagram aparecem somente quando a pessoa os informa. As métricas de seguidores dos perfis oficiais no Windsor são agregadas e não identificam quem abriu este cartão.</p></div>
+              <section class="dashboard-shortcuts" aria-labelledby="dashboard-shortcuts-title">
+                <div class="dashboard-shortcuts__heading"><div><p class="eyebrow">Acesso rápido</p><h3 id="dashboard-shortcuts-title">O que você deseja fazer?</h3></div><span>Configurações mais usadas</span></div>
+                <div class="dashboard-shortcuts__grid">
+                  <button type="button" data-jump-panel="acessos"><span class="shortcut-icon" aria-hidden="true">◎</span><strong>Ver acessos</strong><small>Cliques, botões e origem</small><i aria-hidden="true">→</i></button>
+                  <button type="button" data-jump-panel="contatos"><span class="shortcut-icon" aria-hidden="true">＋</span><strong>Ver contatos</strong><small>Filtrar e gerenciar cadastros</small><i aria-hidden="true">→</i></button>
+                  <button type="button" data-jump-panel="empresa"><span class="shortcut-icon" aria-hidden="true">◇</span><strong>Editar identidade</strong><small>Textos, foto e logotipos</small><i aria-hidden="true">→</i></button>
+                  <button type="button" data-jump-panel="links"><span class="shortcut-icon" aria-hidden="true">↗</span><strong>Configurar contatos</strong><small>WhatsApp e Instagram</small><i aria-hidden="true">→</i></button>
+                </div>
+              </section>
+              </details>
+              <div class="journey-summary" aria-label="Resumo dos acessos">
+                <article><small>Visitantes</small><strong id="journey-summary-total">—</strong></article>
+                <article><small>Só visualizaram</small><strong id="journey-summary-viewed">—</strong></article>
+                <article><small>Com cliques</small><strong id="journey-summary-clicked">—</strong></article>
+                <article><small>Com contato</small><strong id="journey-summary-identified">—</strong></article>
+              </div>
+              <section class="journey-panel" aria-labelledby="journey-title">
+                <div class="journey-panel__heading"><h3 id="journey-title">Lista de acessos</h3><span id="journey-count">0 pessoas</span></div>
+                <div class="journey-toolbar">
+                  <label><span>Buscar</span><input id="journey-search" type="search" placeholder="Nome, Instagram, botão ou origem" autocomplete="off" /></label>
+                  <label><span>Etapa</span><select id="journey-filter"><option value="all">Todas</option><option value="viewed">Só visualizou</option><option value="clicked">Clicou em botão</option><option value="identified">Enviou contato</option><option value="instagram">Instagram informado</option></select></label>
+                  <button type="button" class="lead-toolbar__button" id="export-journeys">Exportar CSV</button>
+                </div>
+                <div class="access-table" role="table" aria-label="Acessos ao cartão">
+                  <div class="access-table__head" role="row"><span>Pessoa</span><span>Etapa</span><span>Acessos</span><span>Cliques</span><span>Último botão</span><span>Origem</span><span>Último acesso</span></div>
+                  <div class="journey-list" id="journey-list" role="rowgroup"><div class="empty-state"><strong>Carregando acessos…</strong></div></div>
+                </div>
+              </section>
+            </section>
+
+            <section class="panel" data-panel="empresa">
+              <div class="panel__heading"><div><p class="eyebrow">Identidade</p><h2>Dados da empresa</h2></div><span>Texto principal do cartão</span></div>
+              <div class="form-grid">
+                <label>Nome da empresa<input name="company.name" /></label>
+                <label>Categoria<input name="company.category" /></label>
+                <label>Linha de localização<input name="company.identityLine" placeholder="Franca • Ribeirão Preto" /></label>
+                <label>Chamada acima do título<input name="company.ctaLabel" placeholder="Agende sua avaliação" /></label>
+                <label class="wide">Frase principal<input name="company.headline" /></label>
+                <label class="wide">Descrição<textarea name="company.description" rows="3"></textarea></label>
+                <label class="wide">Slogan<input name="company.tagline" /></label>
+                <label>Logo usada no cartão
+                  <select name="company.logoVariant">
+                    <option value="primaryDark">Principal marrom</option>
+                    <option value="primaryLight">Principal clara</option>
+                    <option value="horizontal">Horizontal</option>
+                  </select>
+                </label>
+                <label class="wide identity-upload">Foto do topo do cartão (vazio = foto atual da Dra. Anita)
+                  <div><img id="hero-preview" src="/assets/cartao/dra-anita.webp" alt="Prévia da foto principal" /><span><input name="company.heroImage" type="url" placeholder="https://" /><label class="upload">Trocar foto principal<input type="file" data-identity-upload="heroImage" data-preview="hero-preview" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" /></label></span></div>
+                </label>
+              </div>
+              <div class="subheading"><h3>Arquivos da identidade visual</h3></div>
+              <p class="helper">Troque cada versão separadamente. O arquivo é exibido inteiro, sem recorte, filtro ou alteração automática.</p>
+              <div class="brand-assets">
+                <article class="brand-asset">
+                  <img id="logo-primary-dark-preview" src="/assets/logo-principal-marrom.jpeg" alt="Prévia da logo principal marrom" />
+                  <div><strong>Principal marrom</strong><input name="company.logoPrimaryDark" type="url" placeholder="URL da logo" /><label class="upload">Trocar arquivo<input type="file" data-identity-upload="logoPrimaryDark" data-preview="logo-primary-dark-preview" accept="image/jpeg,image/png,image/webp,image/svg+xml" /></label></div>
+                </article>
+                <article class="brand-asset brand-asset--dark">
+                  <img id="logo-primary-light-preview" src="/assets/logo-principal-clara.jpeg" alt="Prévia da logo principal clara" />
+                  <div><strong>Principal clara</strong><input name="company.logoPrimaryLight" type="url" placeholder="URL da logo" /><label class="upload">Trocar arquivo<input type="file" data-identity-upload="logoPrimaryLight" data-preview="logo-primary-light-preview" accept="image/jpeg,image/png,image/webp,image/svg+xml" /></label></div>
+                </article>
+                <article class="brand-asset">
+                  <img id="logo-horizontal-preview" src="/assets/logo-secundaria-marrom.jpeg" alt="Prévia da logo horizontal" />
+                  <div><strong>Logo horizontal</strong><input name="company.logoHorizontal" type="url" placeholder="URL da logo" /><label class="upload">Trocar arquivo<input type="file" data-identity-upload="logoHorizontal" data-preview="logo-horizontal-preview" accept="image/jpeg,image/png,image/webp,image/svg+xml" /></label></div>
+                </article>
+              </div>
+              <div class="brand-note"><img src="/assets/logo-principal-clara.jpeg" alt="Logo Instituto Vert" /><div><strong>Todas as imagens são editáveis</strong><p>A foto principal e as três versões da logo do cartão ficam aqui. Fotos de antes e depois ficam em “Antes e depois” e aparecem no site e no cartão.</p></div></div>
+            </section>
+
+            <section class="panel" data-panel="unidades">
+              <div class="panel__heading"><div><p class="eyebrow">Atendimento</p><h2>Unidades</h2></div><button type="button" class="small-action" data-add="units">+ Nova unidade</button></div>
+              <div class="repeat-list" id="units-list"></div>
+            </section>
+
+            <section class="panel" data-panel="links">
+              <div class="panel__heading"><div><p class="eyebrow">Atendimento</p><h2>WhatsApp e contatos</h2></div></div>
+              <div class="contact-flow-note">
+                <strong>Um botão, caminhos organizados</strong>
+                <p>No cartão, o visitante toca em “Falar no WhatsApp” e escolhe consulta por unidade, atendimento de paciente ou formações antes de enviar seus dados.</p>
+              </div>
+              <div class="form-grid">
+                <label>Configuração dos números
+                  <select name="company.whatsappMode">
+                    <option value="shared">Um número para tudo</option>
+                    <option value="byUnit">Um número para cada unidade</option>
+                  </select>
+                </label>
+                <label>WhatsApp principal<input name="company.phone" inputmode="tel" placeholder="5516999999999" /></label>
+                <label>Site<input name="company.website" type="url" placeholder="https://" /></label>
+                <label>Instagram da clínica<input name="company.instagram" type="url" placeholder="https://www.instagram.com/institutovert.br" /></label>
+                <label>Usuário da clínica<input name="company.instagramLabel" placeholder="@institutovert.br" /></label>
+                <label>Instagram da Dra. Anita<input name="company.anitaInstagram" type="url" placeholder="https://www.instagram.com/dra.anitaalmeida" /></label>
+                <label>Usuário da Dra. Anita<input name="company.anitaInstagramLabel" placeholder="@dra.anitaalmeida" /></label>
+                <label>Texto do botão principal<input name="company.contactButtonLabel" placeholder="Falar no WhatsApp" /></label>
+                <label class="wide">Mensagem padrão para novas consultas<textarea name="company.whatsappMessage" rows="3" placeholder="Olá! Meu nome é {nome} e quero agendar uma avaliação em {unidade}."></textarea></label>
+                <label class="wide">Mensagem para quem já é paciente<textarea name="company.patientMessage" rows="3" placeholder="Olá! Meu nome é {nome}, já sou paciente do Instituto Vert e preciso de atendimento."></textarea></label>
+                <label>Título do formulário<input name="company.leadFormTitle" placeholder="Antes de continuar" /></label>
+                <label>Texto do formulário<input name="company.leadFormDescription" placeholder="Informe seus dados para receber atendimento." /></label>
+              </div>
+              <div class="instagram-public-note">
+                <span aria-hidden="true"></span>
+                <div>
+                  <strong>Perfis públicos usados na integração</strong>
+                  <p>Somente o Instagram do Instituto Vert e o da Dra. Anita são destinados à conexão com o Windsor e à exibição de publicações e prévias públicas.</p>
+                </div>
+              </div>
+              <p class="helper">Use <strong>{nome}</strong>, <strong>{telefone}</strong>, <strong>{profissao}</strong> ou <strong>{unidade}</strong> nas mensagens. No modo “um número”, todos os caminhos usam o WhatsApp principal. No modo “por unidade”, cada consulta usa o telefone cadastrado na unidade.</p>
+              <div class="subheading"><h3>Botões de contato por unidade</h3></div>
+              <p class="helper">Cada unidade possui destino, mensagem e captação próprios. O WhatsApp principal acima funciona apenas como reserva quando a unidade não tiver um número.</p>
+              <div class="repeat-list unit-contact-list" id="unit-contacts-list"></div>
+              <div class="subheading"><h3>Links adicionais</h3><button type="button" class="small-action" data-add="links">+ Novo link</button></div>
+              <div class="repeat-list" id="links-list"></div>
+            </section>
+
+            <section class="panel" data-panel="formacoes">
+              <div class="panel__heading"><div><p class="eyebrow">Educação Vert</p><h2>Formações e cursos</h2></div><button type="button" class="small-action" data-add="formations">+ Nova formação</button></div>
+              <p class="helper">Cadastre conteúdos para dentistas e estudantes de Odontologia. O formulário pergunta somente nome, telefone, perfil e experiência anterior antes de abrir o WhatsApp.</p>
+              <div class="form-grid formation-settings">
+                <label>Título da seção<input name="formationSettings.title" placeholder="Formação que transforma técnica em confiança." /></label>
+                <label>Chamada da seção<input name="formationSettings.eyebrow" placeholder="Educação Vert" /></label>
+                <label class="wide">Descrição<textarea name="formationSettings.description" rows="3" placeholder="Cursos e experiências para dentistas e estudantes de Odontologia."></textarea></label>
+                <label>WhatsApp padrão<input name="formationSettings.phone" inputmode="tel" placeholder="5516999999999" /></label>
+                <label>Texto do botão<input name="formationSettings.buttonLabel" placeholder="Quero saber mais" /></label>
+                <label class="wide">Mensagem padrão do WhatsApp<textarea name="formationSettings.whatsappMessage" rows="4" placeholder="Olá! Meu nome é {nome}. Quero informações sobre {curso}. Sou {perfil}. {curso_anterior}"></textarea></label>
+              </div>
+              <p class="helper">Variáveis disponíveis: <strong>{nome}</strong>, <strong>{telefone}</strong>, <strong>{curso}</strong>, <strong>{perfil}</strong> (Dentista ou Estudante) e <strong>{curso_anterior}</strong> (gera a frase sobre cursos anteriores).</p>
+              <div class="subheading"><h3>Conteúdos publicados</h3></div>
+              <div class="repeat-list formations-list" id="formations-list"></div>
+              <div class="subheading formation-leads-heading"><h3>Interessados nas formações</h3><button type="button" class="small-action" id="refresh-formation-leads">Atualizar</button></div>
+              <div class="leads-list" id="formation-leads-list"><div class="empty-state"><strong>Carregando interessados…</strong></div></div>
+            </section>
+
+            <section class="panel" data-panel="contatos">
+              <div class="panel__heading"><div><p class="eyebrow">Site + cartão</p><h2>Contatos</h2></div><div class="ops-heading-actions"><button type="button" class="small-action" data-new-lead>+ Novo contato</button><button type="button" class="small-action" id="refresh-leads">Atualizar</button></div></div>
+              <p class="helper">Todos os formulários enviados. Acompanhe a etapa, registre a próxima ação e retome a conversa pelo WhatsApp.</p>
+              <div class="crm-summary" id="crm-summary" aria-label="Resumo do atendimento"></div>
+              <div class="lead-toolbar" aria-label="Ferramentas dos contatos">
+                <label class="lead-search">
+                  <span>Buscar contato</span>
+                  <input id="lead-search" type="search" placeholder="Nome, telefone, campanha ou etiqueta" autocomplete="off" />
+                </label>
+                <label>
+                  <span>Exibir</span>
+                  <select id="lead-filter">
+                    <option value="all">Todos</option>
+                    <option value="marked">Marcados</option>
+                    <option value="unmarked">Não marcados</option>
+                    <option value="appointment">Pacientes e consultas</option>
+                    <option value="formation">Cursos</option>
+                    <option value="rental">Locação de sala</option>
+                    <option value="close_friends">Close Friends</option>
+                    <option value="ads">Vindos de anúncio (Google Ads)</option>
+                  </select>
+                </label>
+                <label><span>Etapa</span><select id="lead-stage-filter"><option value="all">Todas as etapas</option><option value="novo">Novos</option><option value="em_contato">Em contato</option><option value="agendado">Agendados</option><option value="concluido">Concluídos</option><option value="perdido">Perdidos</option><option value="followup">Retorno vencido</option></select></label>
+                <button type="button" class="lead-toolbar__button" id="export-leads">Exportar CSV</button>
+              </div>
+              <div class="lead-selection-bar">
+                <label><input id="select-all-leads" type="checkbox" /> <span>Selecionar todos</span></label>
+                <span id="lead-selection-count">0 selecionados</span>
+                <div>
+                  <button type="button" id="tag-selected-leads" disabled>Etiquetar</button>
+                  <button type="button" id="mark-selected-leads" disabled>Marcar</button>
+                  <button type="button" class="is-danger" id="delete-selected-leads" disabled>Excluir</button>
+                </div>
+              </div>
+              <div class="leads-list" id="leads-list"><div class="empty-state"><strong>Carregando contatos…</strong></div></div>
+            </section>
+
+            <section class="panel" data-panel="pipeline">
+              <div class="panel__heading"><div><p class="eyebrow">Atendimento</p><h2>Funil de atendimento</h2></div><button type="button" class="small-action" data-new-lead>+ Novo contato</button></div>
+              <p class="helper">O funil avança sozinho pelo WhatsApp: vai para <strong>Em contato</strong> quando a equipe responde e para <strong>Agendado</strong> quando envia a mensagem “Sua consulta foi agendada” com data e horário. Concluído e Perdido continuam manuais. Você ainda pode arrastar os cartões ou abrir um lead para ajustar.</p>
+              <div class="ops-toolbar"><input id="pipeline-search" type="search" placeholder="Buscar nome, telefone ou interesse" aria-label="Buscar no pipeline" /><select id="pipeline-unit" aria-label="Filtrar unidade"><option value="all">Todas as unidades</option><option value="Franca">Franca</option><option value="Ribeirão Preto">Ribeirão Preto</option></select></div>
+              <div class="pipeline-board" id="pipeline-board"></div>
+            </section>
+
+            <section class="panel" data-panel="avaliacoes">
+              <div class="panel__heading"><div><p class="eyebrow">Agenda comercial</p><h2>Avaliações</h2></div><button type="button" class="small-action" data-jump-panel="agenda">Ver agenda →</button></div>
+              <div class="ops-list" id="evaluations-list"></div>
+            </section>
+
+            <section class="panel" data-panel="pacientes">
+              <div class="panel__heading"><div><p class="eyebrow">Captação de pacientes</p><h2>Pacientes interessados</h2></div></div>
+              <p class="helper">Pessoas que pediram atendimento pelo site ou cartão. O prontuário clínico é gerenciado no sistema da clínica.</p>
+              <div class="ops-list" id="patients-list"></div>
+            </section>
+
+            <section class="panel" data-panel="agenda">
+              <div class="panel__heading"><div><p class="eyebrow">Avaliações</p><h2>Agenda</h2></div><div class="ops-heading-actions"><button type="button" class="small-action" id="agenda-prev" aria-label="Mês anterior">←</button><strong id="agenda-month"></strong><button type="button" class="small-action" id="agenda-next" aria-label="Próximo mês">→</button></div></div>
+              <p class="helper">Horários registrados nos leads. Confirme disponibilidade com a unidade antes de combinar com o paciente.</p>
+              <div class="agenda-calendar" id="agenda-calendar"></div>
+              <div class="ops-list" id="agenda-list"></div>
+            </section>
+
+            <section class="panel" data-panel="campanhas-crm">
+              <div class="panel__heading"><div><p class="eyebrow">Captação</p><h2>Campanhas</h2></div><button type="button" class="small-action" id="new-campaign">+ Nova campanha</button></div>
+              <p class="helper">Crie links rastreáveis para o site ou cartão. A pausa organiza a campanha no painel; links já compartilhados continuam abrindo.</p>
+              <div class="ops-list" id="campaign-list"></div>
+            </section>
+
+            <section class="panel" data-panel="origens">
+              <div class="panel__heading"><div><p class="eyebrow">Aquisição</p><h2>Origens</h2></div></div>
+              <p class="helper">Origem informada no acesso ou nos parâmetros de campanha; contatos sem origem identificada aparecem como “Direto/antigo”.</p>
+              <div class="ops-list" id="origins-list"></div>
+            </section>
+
+            <section class="panel" data-panel="relatorios">
+              <div class="panel__heading"><div><p class="eyebrow">Resultados</p><h2>Relatórios</h2></div><button type="button" class="small-action" id="report-export">Exportar CSV</button></div>
+              <div class="ops-toolbar"><label>Período <select id="report-period"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="all">Todo o período</option></select></label></div>
+              <div id="reports-content"></div>
+            </section>
+
+            <section class="panel" data-panel="avisos">
+              <div class="panel__heading"><div><p class="eyebrow">Atendimento</p><h2>Avisos de lead novo</h2></div><button type="button" class="small-action" id="avisos-refresh">Atualizar</button></div>
+              <p class="helper">Quando um lead novo chega pelo site ou pelo cartão, a equipe recebe uma mensagem no WhatsApp. Assim o primeiro contato sai em minutos.</p>
+              <div class="avisos-grid">
+                <div class="ops-surface" id="avisos-status" aria-live="polite"><p class="ops-muted">Carregando…</p></div>
+                <div class="ops-surface" id="avisos-form">
+                  <h3>Quem recebe</h3>
+                  <label class="avisos-field">Número da equipe ou id do grupo<input id="avisos-destino" name="destino" inputmode="tel" autocomplete="off" placeholder="(16) 99999-0000" /></label>
+                  <p class="ops-muted">Use o número com DDD. Para um grupo, cole o id que termina em @g.us.</p>
+                  <label class="avisos-toggle"><input type="checkbox" id="avisos-ativo" /> Avisar a equipe quando chegar um lead novo</label>
+                  <div class="avisos-actions"><button class="button" type="button" id="avisos-salvar">Salvar</button><button class="button button--ghost" type="button" id="avisos-testar">Enviar mensagem de teste</button></div>
+                  <p class="ops-feedback" id="avisos-feedback" role="status"></p>
+                </div>
+              </div>
+              <div class="ops-surface">
+                <h3>Como a mensagem chega</h3>
+                <pre class="avisos-exemplo">🔔 Novo lead: Maria S.
+Interesse: Lentes em resina
+Unidade: Franca
+Origem: Google Ads · pmax-lentes
+
+Abrir ficha:
+https://institutovert.app/admin?section=contatos</pre>
+                <p class="ops-muted">A mensagem leva só o primeiro nome e a inicial do sobrenome, sem telefone. A mesma pessoa enviando de novo em 10 minutos gera um aviso só.</p>
+              </div>
+              <div class="ops-surface"><h3>Últimos envios</h3><div class="ops-list" id="avisos-envios"></div></div>
+            </section>
+
+            <section class="panel" data-panel="equipe">
+              <div class="panel__heading"><div><p class="eyebrow">Permissões</p><h2>Equipe e acesso</h2></div></div>
+              <div class="ops-list" id="team-list"></div>
+            </section>
+
+            <section class="panel" data-panel="site">
+              <div class="panel__heading"><div><p class="eyebrow">Conteúdo público</p><h2>Editar site</h2></div><a class="small-action" href="/" target="_blank" rel="noopener">Ver site ↗</a></div>
+              <p class="helper">Prepare as alterações, confira a prévia e salve o rascunho. O site só muda ao selecionar Publicar no site.</p>
+              <iframe class="site-editor-frame" id="site-editor-frame" title="Editor do site" data-src="/config/?embed=1"></iframe>
+            </section>
+
+            <section class="panel" data-panel="casos">
+              <div class="panel__heading"><div><p class="eyebrow">Conteúdo público</p><h2>Antes e depois</h2></div><a class="small-action" href="/#resultados" target="_blank" rel="noopener">Ver no site ↗</a></div>
+              <p class="helper">Arraste as pastas dos pacientes: a IA separa antes e depois e alinha pelos dentes. Você revisa, confirma a autorização do paciente e escolhe o caso que aparece na seção Resultados do site.</p>
+              <iframe class="site-editor-frame" id="casos-frame" title="Casos de antes e depois" data-src="/config/?embed=1&aba=casos"></iframe>
+            </section>
+
+            <section class="panel" data-panel="campanhas">
+              <div class="panel__heading"><div><p class="eyebrow">Novidades</p><h2>Campanhas e promoções</h2></div><button type="button" class="small-action" data-add="campaigns">+ Nova campanha</button></div>
+              <p class="helper">Campanhas ativas aparecem em destaque logo após os botões de contato.</p>
+              <div class="repeat-list" id="campaigns-list"></div>
+            </section>
+
+            <section class="panel" data-panel="depoimentos">
+              <div class="panel__heading"><div><p class="eyebrow">Confiança</p><h2>Depoimentos</h2></div><button type="button" class="small-action" data-add="testimonials">+ Novo depoimento</button></div>
+              <p class="helper">Aparecem no cartão e na seção de depoimentos do site. Use apenas depoimentos reais, com autorização do paciente.</p>
+              <div class="repeat-list" id="testimonials-list"></div>
+            </section>
+
+          </form>
+
+          <aside class="preview-pane">
+            <div class="preview-pane__heading"><span>Prévia ao vivo</span><i id="preview-dot"></i></div>
+            <div class="phone-frame"><iframe id="card-preview" src="/cartao?preview=admin" title="Prévia do cartão digital"></iframe></div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <template id="empty-template"><div class="empty-state"><strong>Nenhum item cadastrado</strong><p>Use o botão acima para adicionar.</p></div></template>
+
+    <dialog class="lead-dialog" id="lead-dialog" aria-labelledby="lead-dialog-title">
+      <form method="dialog" id="lead-dialog-form">
+        <div class="lead-dialog__heading">
+          <div><p class="eyebrow">Gerenciar contato</p><h2 id="lead-dialog-title">Editar contato</h2></div>
+          <button type="button" class="lead-dialog__close" id="close-lead-dialog" aria-label="Fechar">×</button>
+        </div>
+        <div class="lead-dialog__fields" id="lead-dialog-fields">
+          <label>Nome<input id="lead-edit-name" maxlength="100" required /></label>
+          <label>Telefone<input id="lead-edit-phone" inputmode="tel" maxlength="30" required /></label>
+          <label>Instagram<input id="lead-edit-instagram" maxlength="31" placeholder="@usuario" /></label>
+          <label>Profissão<input id="lead-edit-profession" maxlength="100" /></label>
+          <label>Faixa etária<select id="lead-edit-age"><option value="">Não informada</option><option>18-24</option><option>25-34</option><option>35-44</option><option>45-54</option><option>55-64</option><option>65+</option></select></label>
+          <label>Sexo<select id="lead-edit-gender"><option value="">Não informado</option><option value="feminino">Feminino</option><option value="masculino">Masculino</option><option value="outro">Outro</option><option value="prefiro_nao_informar">Prefiro não informar</option></select></label>
+          <label>Etapa<select id="lead-edit-stage"><option value="novo">Novo</option><option value="em_contato">Em contato</option><option value="agendado">Agendado</option><option value="concluido">Concluído</option><option value="perdido">Perdido</option></select></label>
+          <label>Próximo retorno<input id="lead-edit-followup" type="datetime-local" /></label>
+          <label class="wide">Notas internas<textarea id="lead-edit-notes" rows="3" maxlength="2000" placeholder="Anote o combinado e o próximo passo"></textarea></label>
+        </div>
+        <label class="lead-dialog__tags">Etiquetas <input id="lead-edit-tags" maxlength="300" placeholder="Ex.: retorno, Franca, prioridade" /><small>Separe as etiquetas por vírgulas.</small></label>
+        <label class="lead-dialog__mark" id="lead-dialog-mark"><input id="lead-edit-marked" type="checkbox" /> Marcar como importante</label>
+        <p class="lead-dialog__feedback" id="lead-dialog-feedback" role="status"></p>
+        <div class="lead-dialog__actions">
+          <button type="button" class="button button--ghost" id="cancel-lead-dialog">Cancelar</button>
+          <button type="submit" class="button" id="save-lead-dialog">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="ops-dialog" id="ops-lead-detail" aria-labelledby="ops-detail-title">
+      <div class="ops-detail-header"><div><span class="eyebrow">Ficha do lead</span><h2 id="ops-detail-title"></h2><p id="ops-detail-subtitle"></p></div><button type="button" class="ops-close" data-close-dialog="ops-lead-detail" aria-label="Fechar">×</button></div>
+      <div class="ops-detail-actions" id="ops-detail-actions"></div>
+      <nav class="ops-tabs" aria-label="Detalhes do lead"><button type="button" data-detail-tab="dados" class="is-active">Dados</button><button type="button" data-detail-tab="historico">Histórico</button><button type="button" data-detail-tab="notas">Notas</button><button type="button" data-detail-tab="tarefas">Tarefas</button></nav>
+      <div class="ops-detail-body" id="ops-detail-body"></div>
+    </dialog>
+    <dialog class="ops-dialog ops-dialog--compact" id="ops-new-lead" aria-labelledby="ops-new-lead-title">
+      <form id="ops-new-lead-form"><div class="ops-detail-header"><div><span class="eyebrow">Atendimento</span><h2 id="ops-new-lead-title">Novo lead</h2></div><button type="button" class="ops-close" data-close-dialog="ops-new-lead" aria-label="Fechar">×</button></div>
+        <div class="ops-form-grid"><label>Nome completo<input name="name" required minlength="2" maxlength="100" /></label><label>Telefone com DDD<input name="phone" required inputmode="tel" minlength="10" maxlength="20" /></label><label>Interesse<select name="lead_type"><option value="appointment">Consulta ou avaliação</option><option value="formation">Curso</option><option value="rental">Locação</option><option value="close_friends">Close Friends</option></select></label><label>Unidade<select name="unit"><option value="">Não definida</option><option>Franca</option><option>Ribeirão Preto</option></select></label><label>Profissão / perfil<select name="profession"><option value="">Não informado</option><option>Dentista</option><option>Profissional da saúde</option><option value="Estudante">Estudante de Odontologia</option></select></label><label class="wide">O cliente autorizou o contato? <input name="consent" type="checkbox" required /></label></div>
+        <p class="ops-feedback" id="ops-new-lead-feedback" role="status"></p><div class="ops-dialog-footer"><button type="button" class="button button--ghost" data-close-dialog="ops-new-lead">Cancelar</button><button type="submit" class="button">Cadastrar lead</button></div></form>
+    </dialog>
+    <dialog class="ops-dialog ops-dialog--compact" id="ops-campaign-dialog" aria-labelledby="ops-campaign-title">
+      <form id="ops-campaign-form"><div class="ops-detail-header"><div><span class="eyebrow">Captação</span><h2 id="ops-campaign-title">Nova campanha</h2></div><button type="button" class="ops-close" data-close-dialog="ops-campaign-dialog" aria-label="Fechar">×</button></div>
+        <div class="ops-form-grid"><label class="wide">Nome<input name="name" required minlength="2" maxlength="100" placeholder="Ex.: Lentes Setembro" /></label><label>Identificador do link<input name="slug" required pattern="[a-z0-9][a-z0-9_-]{1,59}" placeholder="lentes-setembro" /></label><label>Destino<select name="destination"><option value="landing">Site</option><option value="digital_card">Cartão</option></select></label></div><p class="ops-feedback" id="ops-campaign-feedback" role="status"></p><div class="ops-dialog-footer"><button type="button" class="button button--ghost" data-close-dialog="ops-campaign-dialog">Cancelar</button><button type="submit" class="button">Criar campanha</button></div></form>
+    </dialog>
+    <script type="module" src="/admin/admin.js"></script>
+  </body>
+</html>
+
