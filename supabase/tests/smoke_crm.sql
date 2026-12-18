@@ -3,6 +3,7 @@
 -- Roda num banco local onde ja foram aplicados, nesta ordem:
 --   supabase/tests/stubs_supabase_local.sql
 --   supabase/migrations/20261030120000_schema_do_crm.sql
+--   supabase/migrations/20261218150000_base_nao_cria_perfil_crm.sql
 --
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/smoke_crm.sql
 --
@@ -111,6 +112,22 @@ begin
     raise exception 'assign_admin_to_first_user nao deu admin ao primeiro usuario';
   end if;
   raise notice 'OK auth: profile criado e papel admin atribuido';
+end $$;
+
+-- 4.1 login da Base Vert (app_metadata origem=base) NAO ganha profile no CRM ----
+insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
+values ('55555555-5555-5555-5555-555555555555', 'base@teste.local', '{"full_name":"Base Teste"}', '{"origem":"base"}');
+
+do $$
+begin
+  if exists (select 1 from public.profiles where id = '55555555-5555-5555-5555-555555555555') then
+    raise exception 'handle_new_user criou profile para login da Base (origem=base)';
+  end if;
+  -- o cadastro comum continua criando profile (conferido na secao 4)
+  if not exists (select 1 from public.profiles where id = '44444444-4444-4444-4444-444444444444') then
+    raise exception 'regressao: cadastro comum deixou de criar profile';
+  end if;
+  raise notice 'OK auth: login da Base nao cria profile; cadastro comum continua criando';
 end $$;
 
 -- 5. RLS e RPCs como usuario logado ---------------------------------------------
