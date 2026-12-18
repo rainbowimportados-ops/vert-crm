@@ -1,0 +1,38 @@
+/* Perfil da clínica no formato do app do Instagram (modo escuro). */
+.ig-app{max-width:30rem;margin:0 auto;overflow:hidden;border-radius:28px;background:#0c1014;color:#f5f5f5;box-shadow:0 40px 80px -40px rgb(12 16 20/.7);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.ig-app a{color:inherit}
+.ig-app__barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 8px}
+.ig-app__usuario{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:1.35rem;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ig-app__topo{display:flex;align-items:center;gap:22px;padding:12px 20px 4px}
+.ig-app__avatar{flex:none;display:block;width:92px;height:92px;padding:3px;border-radius:50%;background:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}
+.ig-app__avatar-foto{display:grid;place-items:center;overflow:hidden;width:100%;height:100%;border:3px solid #0c1014;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6a4632,#3e281d 70%)}
+.ig-app__avatar-foto img{width:100%;height:100%;object-fit:cover}
+.ig-app__categoria{color:#a8adb5}
+.ig-app__nome{font-size:1rem;font-weight:600}
+.ig-app__numeros{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.ig-app__numeros div{display:flex;flex-direction:column-reverse}
+.ig-app__numeros dd{margin:0;font-size:1.15rem;font-weight:700}
+.ig-app__numeros dt{font-size:.9rem;color:#f5f5f5}
+.ig-app__bio{padding:10px 20px 0;font-size:.95rem;line-height:1.45}
+.ig-app__mencao{color:#a3b8ff!important;text-decoration:none}
+.ig-app__mencao:hover{text-decoration:underline}
+.ig-app__link{display:flex;align-items:center;gap:6px;color:#a3b8ff}
+.ig-app__acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 20px 6px}
+.ig-app__botao{display:grid;place-items:center;min-height:44px;border-radius:10px;background:#262a31;font-size:.95rem;font-weight:600;text-decoration:none;transition:filter 160ms}
+.ig-app__botao:hover{filter:brightness(1.15)}
+.ig-app__botao--seguir{background:#4a5df9}
+.ig-app__botao:focus-visible,.ig-app__avatar:focus-visible,.ig-app__grade a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ig-app__abas{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;color:#8e959e}
+.ig-app__abas span{display:grid;place-items:center;padding:10px 0 12px;border-bottom:1px solid #262a31}
+.ig-app__abas .is-ativa{color:#f5f5f5;border-bottom:2px solid #f5f5f5}
+.ig-app__grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:2px 0 0;padding:0;list-style:none}
+.ig-app__grade a{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;background:#1c1f24}
+.ig-app__grade img{width:100%;height:100%;object-fit:cover;object-position:top;transition:filter 180ms}
+.ig-app__grade a:hover img{filter:brightness(.85)}
+.ig-app__creditos{margin:0;padding:10px 14px 12px;color:#aaa29c;text-align:center;font-size:.55rem}
+@media(max-width:420px){.ig-app{border-radius:22px}.ig-app__topo{gap:14px;padding:10px 14px 4px}.ig-app__avatar{width:78px;height:78px}.ig-app__barra,.ig-app__bio,.ig-app__acoes{padding-left:14px;padding-right:14px}.ig-app__numeros dd{font-size:1rem}.ig-app__numeros dt{font-size:.8rem}.ig-app__bio{font-size:.875rem}}
+
+/* Cabe na tela: duas fileiras de publicações e quadro mais estreito no computador. */
+.ig-app__grade li:nth-child(n+7){display:none}
+.ig-app__grade a{aspect-ratio:1/1}
+@media(min-width:1024px){.ig-app{max-width:25rem}.ig-app__avatar{width:76px;height:76px}.ig-app__barra{padding-top:14px}}

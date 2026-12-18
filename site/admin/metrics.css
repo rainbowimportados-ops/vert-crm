@@ -1,0 +1,20 @@
+.metric-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.metric-card { position:relative; min-height:128px; padding:18px; overflow:hidden; border:1px solid var(--border); border-radius:16px; background:white; box-shadow:0 10px 30px rgba(43,27,20,.035); }
+.metric-card::after { content:""; position:absolute; right:-28px; bottom:-40px; width:92px; height:92px; border-radius:50%; background:rgba(203,182,165,.16); }
+.metric-card small { display:block; color:#806a5e; font-size:.64rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+.metric-card strong { display:block; margin-top:12px; font-family:"Cormorant Garamond",serif; font-size:2.5rem; font-weight:500; line-height:.9; }
+.metric-card__caption { display:block; margin-top:10px; color:#927c6e; font-size:.59rem; line-height:1.45; }
+.metric-card--primary { border-color:transparent; background:linear-gradient(145deg,#2b1b14,#4b3024); color:white; }
+.metric-card--primary small,.metric-card--primary .metric-card__caption { color:rgba(255,255,255,.67); }
+.metric-card--primary::after { background:rgba(234,218,198,.07); }
+.analytics-note { position:relative; margin-top:16px; padding:16px 18px 16px 46px; border:1px solid rgba(74,47,31,.08); border-radius:14px; background:#eee6de; }
+.analytics-note::before { content:"✓"; position:absolute; top:16px; left:17px; display:grid; width:20px; height:20px; place-items:center; border-radius:50%; background:var(--cacao); color:white; font-size:.65rem; }
+.analytics-note strong { font-size:.72rem; }
+.analytics-note p { margin:4px 0 0; color:#6e5548; font-size:.68rem; line-height:1.55; }
+@media (max-width:760px) {
+  .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .metric-card { min-height:132px; padding:14px; border-radius:15px; }
+  .metric-card--primary { grid-column:auto; min-height:132px; }
+  .metric-card strong { font-size:2.15rem; }
+  .metric-card__caption { font-size:.54rem; }
+}

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Vert Cérebro</title>
+<meta name="claude:search" content="Painel interno com todos os documentos, regras e decisões de uma clínica odontológica. Permite buscar em todos os textos, ler cada documento formatado, abrir para editar no GitHub e ver a linha do tempo das mudanças e as pendências. Parece uma base de conhecimento ou wiki interna com barra lateral por área.">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--muted:#6b6a66;--line:#e4e2dc;--accent:#2f5d50;--accent-soft:#e6efe9;--warn:#9a5b00;--warn-soft:#fff3dc;--mark:#fde68a}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1d1d1b;--ink:#ecebe6;--muted:#a3a29c;--line:#33322f;--accent:#7fbfa8;--accent-soft:#23332d;--warn:#f0b65c;--warn-soft:#3a2c14;--mark:#6b5310}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;white-space:nowrap}
+header h1 span{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+#busca{flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px}
+nav.abas{display:flex;gap:4px}
+nav.abas button{border:0;background:none;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+nav.abas button.ativa{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.stats{display:flex;gap:14px;color:var(--muted);font-size:13px}
+.stats b{color:var(--ink)}
+main{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 62px)}
+aside{border-right:1px solid var(--line);padding:14px 10px;overflow:auto;max-height:calc(100vh - 62px);position:sticky;top:62px}
+aside h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 8px 6px}
+aside a{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}
+aside a:hover{background:var(--accent-soft)}
+aside a.ativo{background:var(--accent);color:#fff}
+aside a small{color:var(--muted);font-size:11px;white-space:nowrap}
+aside a.ativo small{color:#ffffffcc}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+section.conteudo{padding:24px 32px;max-width:980px;width:100%}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.barra .meta{color:var(--muted);font-size:13px;margin-right:auto}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.prim{background:var(--accent);border-color:var(--accent);color:#fff}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 28px 24px}
+.doc h1{font-size:24px}.doc h2{font-size:19px;margin-top:28px;border-bottom:1px solid var(--line);padding-bottom:4px}.doc h3{font-size:16px}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--bg)}
+.doc blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0}
+.doc code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--bg);padding:12px;border-radius:8px;overflow:auto;white-space:pre-wrap}
+.doc a{color:var(--accent)}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.pend{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:0 3px;font-weight:600}
+.hist{margin-top:18px;font-size:13px;color:var(--muted)}
+.hist li{margin:2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer}
+.card:hover{border-color:var(--accent)}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px;cursor:pointer}
+.res:hover{border-color:var(--accent)}
+.res h4{margin:0 0 4px}
+.res .trecho{font-size:13px;color:var(--muted);margin:4px 0 0}
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:6px;top:4px;bottom:0;width:2px;background:var(--line)}
+.dia{margin-bottom:22px}
+.dia>h3{margin:0 0 8px;font-size:15px;position:relative}
+.dia>h3:before{content:"";position:absolute;left:-21px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:14px}
+.ev .tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.ev .tag.dec{color:var(--accent)}.ev .tag.git{color:var(--muted)}
+.ev .por{color:var(--muted);font-size:13px;margin-top:2px}
+.ev .arqs{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
+.ev .arqs a{font-size:12px;background:var(--bg);padding:1px 7px;border-radius:99px;color:var(--muted);text-decoration:none}
+.ev .arqs a:hover{color:var(--accent)}
+.filtros{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filtros select{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.vazio{color:var(--muted);padding:30px 0}
+.ajuda{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:20px;font-size:14px;color:var(--muted)}
+.ajuda code{background:var(--bg);padding:1px 5px;border-radius:4px}
+@media (max-width:820px){main{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}section.conteudo{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vert Cérebro <span id="gerado"></span></h1>
+  <input id="busca" type="search" placeholder="Buscar em todos os documentos (ex.: remarcação, 18x, Dra. Letícia)…" autocomplete="off">
+  <nav class="abas">
+    <button data-aba="docs" class="ativa">Documentos</button>
+    <button data-aba="tempo">Linha do tempo</button>
+    <button data-aba="pend">Pendências</button>
+  </nav>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <aside id="lista"></aside>
+  <section class="conteudo" id="conteudo"></section>
+</main>
+<script>
+const D = /*__DADOS__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dataBR = d => d ? d.split("-").reverse().join("/") : "—";
+const docs = D.docs;
+const porCaminho = Object.fromEntries(docs.map(d => [d.caminho, d]));
+let aba = "docs", atual = null, termo = "";
+const WEB = !!D.web;
+function ir(c) { aba = "docs"; atual = c; render(); window.scrollTo(0, 0); }
+
+// ---------- markdown simples ----------
+function inline(t) {
+  t = esc(t);
+  t = t.replace(/`([^`]+)`/g, "<code>$1</code>")
+       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+       .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+       .replace(/\[(PREENCHER|CONFIRMAR)([^\]]*)\]/g, '<span class="pend">[$1$2]</span>');
+  return t;
+}
+function md(src) {
+  const L = src.replace(/\r/g, "").split("\n"); let h = "", i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { let b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; h += "<pre>" + esc(b.join("\n")) + "</pre>"; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,6})\s+(.*)/))) { h += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; i++; continue; }
+    if (/^\s*(---|\*\*\*)\s*$/.test(l)) { h += "<hr>"; i++; continue; }
+    if (/^\s*\|/.test(l)) {
+      const rows = []; while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]);
+      const cel = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const sep = rows[1] && /^[\s|:-]+$/.test(rows[1]);
+      h += "<table>" + (sep ? "<thead><tr>" + cel(rows[0]).map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead>" : "") + "<tbody>" +
+        rows.slice(sep ? 2 : 0).map(r => "<tr>" + cel(r).map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+      continue;
+    }
+    if (/^\s*>/.test(l)) { const b = []; while (i < L.length && /^\s*>/.test(L[i])) b.push(L[i++].replace(/^\s*>\s?/, "")); h += "<blockquote>" + md(b.join("\n")) + "</blockquote>"; continue; }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) {
+      const ord = /^\s*\d/.test(l); const items = [];
+      while (i < L.length && (/^\s*([-*+]|\d+[.)])\s+/.test(L[i]) || (/^\s{2,}\S/.test(L[i]) && items.length))) {
+        if (/^\s*([-*+]|\d+[.)])\s+/.test(L[i]) && !/^\s{2,}/.test(L[i])) items.push(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ""));
+        else items[items.length - 1] += "\n" + L[i].replace(/^\s{2,4}/, "");
+        i++;
+      }
+      const tag = ord ? "ol" : "ul";
+      h += `<${tag}>` + items.map(it => { const [p, ...r] = it.split("\n"); return "<li>" + inline(p) + (r.length ? md(r.join("\n")) : "") + "</li>"; }).join("") + `</${tag}>`;
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const p = []; while (i < L.length && L[i].trim() && !/^(#|\s*\||\s*>|```|\s*([-*+]|\d+[.)])\s)/.test(L[i])) p.push(L[i++]);
+    if (!p.length) p.push(L[i++]);
+    h += "<p>" + p.map(inline).join("<br>") + "</p>";
+  }
+  return h;
+}
+
+// ---------- utilidades ----------
+function baixar(nome, texto) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([texto], {type: "text/markdown;charset=utf-8"}));
+  a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const linkEditar = c => `${D.repo}/edit/main/${encodeURI(c)}`;
+const linkHist = c => `${D.repo}/commits/main/${encodeURI(c)}`;
+const linkArquivo = c => WEB ? `${D.repo}/blob/main/${encodeURI(c)}` : "../" + encodeURI(c);
+const linkVer = c => `${D.repo}/blob/main/${encodeURI(c)}`;
+function marcar(html, t) {
+  if (!t) return html;
+  const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+  return html.replace(/(>[^<]*)/g, s => s.replace(re, "<mark>$1</mark>"));
+}
+const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// ---------- barra lateral ----------
+function lateral() {
+  const grupos = {};
+  docs.forEach(d => (grupos[d.area] ??= []).push(d));
+  const ordem = Object.keys(grupos).sort((a, b) => (a === "raiz") - (b === "raiz") || a.localeCompare(b));
+  let h = `<a href="#" data-inicio="1"><span>🏠 Visão geral</span></a>`;
+  for (const g of ordem) {
+    h += `<h3>${esc(D.areas[g] || (g === "raiz" ? "Geral" : g))}</h3>`;
+    for (const d of grupos[g]) {
+      const sub = d.caminho.split("/").length > 2 ? d.caminho.split("/").slice(1, -1).join("/") + " / " : "";
+      h += `<a href="#" data-doc="${esc(d.caminho)}" class="${atual === d.caminho ? "ativo" : ""}"><span>${d.tipo === "md" ? "" : "📎 "}${esc(sub + d.titulo)}</span><small>${d.pendencias ? `<span class="pill">${d.pendencias}</span> ` : ""}${dataBR(d.atualizado).slice(0, 5)}</small></a>`;
+    }
+  }
+  $("#lista").innerHTML = h;
+}
+
+// ---------- telas ----------
+function visaoGeral() {
+  const recentes = [...docs].filter(d => d.atualizado).sort((a, b) => b.atualizado.localeCompare(a.atualizado)).slice(0, 9);
+  const areas = {}; docs.forEach(d => areas[d.area] = (areas[d.area] || 0) + 1);
+  return `<h2 style="margin-top:0">Visão geral</h2>
+  <div class="barra"><span class="meta">${docs.length} arquivos · ${D.decisoes.length} decisões registradas · ${D.commits.length} alterações no histórico</span>
+  ${WEB ? `<a class="btn" href="${linkVer("dist/cerebro.md")}" target="_blank" rel="noopener">⬇ Cérebro inteiro (.md) no GitHub</a>` : `<a class="btn" href="cerebro.md" download>⬇ Baixar o cérebro inteiro (.md)</a>`}
+  <a class="btn" href="${D.repo}/new/main" target="_blank" rel="noopener">＋ Novo documento</a></div>
+  <h3>Atualizados por último</h3>
+  <div class="cards">${recentes.map(d => `<div class="card" data-doc="${esc(d.caminho)}"><h4>${esc(d.titulo)}</h4><p>${esc(d.area_nome)} · ${dataBR(d.atualizado)} · ${d.alteracoes} alteraç${d.alteracoes === 1 ? "ão" : "ões"}</p></div>`).join("")}</div>
+  <h3>Áreas</h3>
+  <div class="cards">${Object.entries(areas).sort().map(([a, n]) => `<div class="card" data-area="${esc(a)}"><h4>${esc(D.areas[a] || "Geral")}</h4><p>${n} arquivo${n > 1 ? "s" : ""}</p></div>`).join("")}</div>
+  <div class="ajuda"><b>Como usar.</b> Busque no topo, clique num documento para ler, <b>Baixar</b> salva o arquivo, <b>Editar</b> abre o texto no GitHub (salve com "Commit changes"). ${WEB ? "Esta é a versão online: o Claude republica a cada atualização do cérebro." : 'Tudo novo que entrar nas pastas aparece aqui quando o gerador roda (<code>python3 ferramentas/gerar_contexto.py</code>).'}</div>`;
+}
+function verDoc(c) {
+  const d = porCaminho[c]; if (!d) return visaoGeral();
+  const meta = `${esc(d.area_nome)} · <code>${esc(d.caminho)}</code> · atualizado ${dataBR(d.atualizado)} · criado ${dataBR(d.criado)} · ${d.alteracoes} alteraç${d.alteracoes === 1 ? "ão" : "ões"}`;
+  if (d.tipo !== "md") {
+    const img = /\.(png|jpe?g|gif|webp|svg)$/i.test(d.nome);
+    return `<div class="barra"><span class="meta">${meta}</span><a class="btn prim" href="${linkArquivo(c)}" ${WEB ? 'target="_blank" rel="noopener"' : "download"}>⬇ Baixar</a><a class="btn" href="${linkHist(c)}" target="_blank" rel="noopener">🕘 Histórico</a></div>
+      <div class="doc"><h2>${esc(d.nome)}</h2>${img && !WEB ? `<img src="${linkArquivo(c)}" style="max-width:100%;border-radius:8px">` : `<p>Arquivo de ${Math.round((d.tamanho || 0) / 1024)} KB.</p>`}</div>`;
+  }
+  return `<div class="barra"><span class="meta">${meta}${d.pendencias ? ` · <span class="pill">${d.pendencias} pendência${d.pendencias > 1 ? "s" : ""}</span>` : ""}</span>
+    ${WEB ? `<a class="btn prim" href="${linkVer(c)}" target="_blank" rel="noopener">⬇ Baixar (GitHub)</a>` : `<button class="btn prim" id="bBaixar">⬇ Baixar</button>`}
+    <a class="btn" href="${linkEditar(c)}" target="_blank" rel="noopener">✏️ Editar</a>
+    <a class="btn" href="${linkHist(c)}" target="_blank" rel="noopener">🕘 Histórico</a>
+    <button class="btn" id="bCopiar">📋 Copiar</button></div>
+    <div class="doc">${marcar(md(d.conteudo), termo)}</div>
+    ${d.historico.length ? `<div class="hist"><b>Alterações deste documento</b><ul>${d.historico.map(([dt, m]) => `<li>${dataBR(dt)} — ${esc(m)}</li>`).join("")}</ul></div>` : ""}`;
+}
+function busca() {
+  const t = norm(termo); const res = [];
+  for (const d of docs) {
+    const txt = d.conteudo || ""; const n = norm(d.titulo + " " + d.caminho + " " + txt);
+    if (!n.includes(t)) continue;
+    const linhas = txt.split("\n").filter(l => norm(l).includes(t)).slice(0, 3);
+    res.push({d, linhas, peso: (norm(d.titulo).includes(t) ? 100 : 0) + n.split(t).length});
+  }
+  res.sort((a, b) => b.peso - a.peso);
+  return `<h2 style="margin-top:0">${res.length} documento${res.length === 1 ? "" : "s"} com “${esc(termo)}”</h2>` +
+    (res.length ? res.map(r => `<div class="res" data-doc="${esc(r.d.caminho)}"><h4>${marcar(esc(r.d.titulo), termo)}</h4><small style="color:var(--muted)">${esc(r.d.area_nome)} · ${esc(r.d.caminho)}</small>${r.linhas.map(l => `<p class="trecho">${marcar(esc(l.replace(/[#>*|]/g, " ").trim().slice(0, 220)), termo)}</p>`).join("")}</div>`).join("") : `<p class="vazio">Nada encontrado.</p>`);
+}
+function linhaTempo() {
+  const area = $("#fArea")?.value || "", tipo = $("#fTipo")?.value || "";
+  const ev = [];
+  if (tipo !== "git") D.decisoes.forEach(x => ev.push({data: x.data, k: "dec", html: `<span class="tag dec">Decisão</span>${inline(x.oque)}<div class="por">${inline(x.porque)} — ${esc(x.quem)}</div>`, arqs: []}));
+  if (tipo !== "dec") D.commits.forEach(x => { if (x.arquivos.length) ev.push({data: x.data, k: "git", html: `<span class="tag git">Alteração</span>${esc(x.msg)} <small style="color:var(--muted)">· ${esc(x.autor)} · ${esc(x.hash)}</small>`, arqs: x.arquivos}); });
+  const t = norm(termo);
+  const filt = ev.filter(e => (!area || e.arqs.some(a => a.startsWith(area + "/")) || (e.k === "dec" && !area)) && (!t || norm(e.html + e.arqs.join(" ")).includes(t)));
+  const dias = {}; filt.forEach(e => (dias[e.data] ??= []).push(e));
+  const opts = Object.entries(D.areas).map(([k, v]) => `<option value="${k}" ${k === area ? "selected" : ""}>${v}</option>`).join("");
+  return `<h2 style="margin-top:0">Linha do tempo</h2>
+   <div class="filtros"><select id="fTipo"><option value="">Decisões e alterações</option><option value="dec" ${tipo === "dec" ? "selected" : ""}>Só decisões</option><option value="git" ${tipo === "git" ? "selected" : ""}>Só alterações de arquivos</option></select>
+   <select id="fArea"><option value="">Todas as áreas</option>${opts}</select></div>
+   <div class="tl">${Object.keys(dias).sort().reverse().map(dt => `<div class="dia"><h3>${dataBR(dt)} <small style="color:var(--muted);font-weight:400">· ${dias[dt].length}</small></h3>${dias[dt].map(e => `<div class="ev">${marcar(e.html, termo)}${e.arqs.length ? `<div class="arqs">${e.arqs.map(a => porCaminho[a] ? `<a href="#" data-doc="${esc(a)}">${esc(porCaminho[a].titulo)}</a>` : `<a>${esc(a)}</a>`).join("")}</div>` : ""}</div>`).join("")}</div>`).join("") || '<p class="vazio">Nada neste filtro.</p>'}</div>`;
+}
+function pendencias() {
+  const lst = docs.filter(d => d.pendencias);
+  return `<h2 style="margin-top:0">Pendências (${lst.reduce((s, d) => s + d.pendencias, 0)})</h2><p style="color:var(--muted)">Itens marcados com [PREENCHER] ou [CONFIRMAR]: não são usados com pacientes até serem resolvidos.</p>` +
+    (lst.length ? lst.map(d => `<div class="res" data-doc="${esc(d.caminho)}"><h4>${esc(d.titulo)} <span class="pill">${d.pendencias}</span></h4>${d.conteudo.split("\n").filter(l => /\[(PREENCHER|CONFIRMAR)/.test(l)).slice(0, 8).map(l => `<p class="trecho">${inline(l.replace(/^[#>*\s-]+/, "").slice(0, 240))}</p>`).join("")}</div>`).join("") : '<p class="vazio">Nenhuma pendência. 🎉</p>');
+}
+
+// ---------- roteamento ----------
+function render() {
+  document.querySelectorAll("nav.abas button").forEach(b => b.classList.toggle("ativa", b.dataset.aba === aba));
+  lateral();
+  let html;
+  if (aba === "tempo") html = linhaTempo();
+  else if (aba === "pend") html = pendencias();
+  else if (termo && !atual) html = busca();
+  else html = atual ? verDoc(atual) : visaoGeral();
+  $("#conteudo").innerHTML = html;
+  const d = porCaminho[atual];
+  $("#bBaixar")?.addEventListener("click", () => baixar(d.nome, d.conteudo));
+  $("#bCopiar")?.addEventListener("click", e => navigator.clipboard.writeText(d.conteudo).then(() => e.target.textContent = "✓ Copiado", () => e.target.textContent = "Não foi possível copiar"));
+  $("#fArea")?.addEventListener("change", render); $("#fTipo")?.addEventListener("change", render);
+  if (atual && termo) $("#conteudo mark")?.scrollIntoView({block: "center"});
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-doc]"); if (c) { e.preventDefault(); ir(c.dataset.doc); return; }
+  const a = e.target.closest("[data-area]"); if (a) { const p = docs.find(d => d.area === a.dataset.area); if (p) ir(p.caminho); return; }
+  if (e.target.closest("[data-inicio]")) { e.preventDefault(); termo = ""; $("#busca").value = ""; ir(null); return; }
+  const b = e.target.closest("nav.abas button"); if (b) { aba = b.dataset.aba; if (aba !== "docs") atual = null; render(); }
+});
+$("#busca").addEventListener("input", e => { termo = e.target.value.trim(); if (aba === "docs" && termo) atual = null; render(); });
+
+$("#gerado").textContent = "atualizado em " + D.gerado_em;
+$("#stats").innerHTML = `<span><b>${docs.length}</b> arquivos</span><span><b>${D.decisoes.length}</b> decisões</span><span><b>${docs.reduce((s, d) => s + (d.pendencias || 0), 0)}</b> pendências</span>`;
+render();
+</script>
+</body>
+</html>
