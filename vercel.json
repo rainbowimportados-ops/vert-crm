@@ -4,20 +4,30 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/((?!assets/|icons/|sw\\.js|workbox-|manifest\\.webmanifest|favicon\\.ico|robots\\.txt).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!assets/|icons/|sw\\.js|workbox-|manifest\\.webmanifest|favicon\\.ico|robots\\.txt).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     }
-  ]
+  ],
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . \":(exclude)site\" \":(exclude)conhecimento\" \":(exclude)docs\" \":(exclude)supabase\""
 }
