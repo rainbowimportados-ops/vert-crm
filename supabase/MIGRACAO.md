@@ -8,8 +8,13 @@ Validação local (Postgres 16 puro, sem a imagem do Supabase):
 ```sh
 psql -v ON_ERROR_STOP=1 -f supabase/tests/stubs_supabase_local.sql   # o que o Supabase já traz
 psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261030120000_schema_do_crm.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218150000_base_nao_cria_perfil_crm.sql
 psql -v ON_ERROR_STOP=1 -f supabase/tests/smoke_crm.sql              # termina em ROLLBACK
 ```
+
+Cadastro em `auth.users`: o gatilho `handle_new_user` cria o `profiles` de todo usuário novo, exceto
+quando `raw_app_meta_data->>'origem' = 'base'` (logins da Base Vert, que divide este Auth; regra em
+`20261218150000_base_nao_cria_perfil_crm.sql`).
 
 Os stubs não fazem parte da migration. pg_net e pg_cron não existem no Postgres puro: a migration
 testa se estão disponíveis e segue sem elas.
