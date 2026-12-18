@@ -18,6 +18,12 @@ ou uma automação de WhatsApp precisa saber vem **daqui** — e de nenhum outro
 4. Sobe a pasta para a nuvem (GitHub privado, Google Drive ou Supabase Storage) e
    aponte o chat/extensão/automação para `dist/`.
 
+## Uso no CRM
+O copiloto comercial do CRM (`supabase/functions/crm-ativacao`) lê este cérebro junto com a
+skill VERT Closer. Depois de editar os `.md`, rode `python3 conhecimento/ferramentas/gerar_para_crm.py`
+(na raiz do repositório) e publique a função `crm-ativacao` de novo. Ficam de fora `08-registro`,
+os prompts de outros bots e as notas de fotos.
+
 ## Mapa
 | Pasta | O que guarda |
 |---|---|
