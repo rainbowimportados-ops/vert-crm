@@ -19,6 +19,7 @@ export function Detalhes() {
         <Reveal variante="imagem">
           <ComparadorSorriso
             className="detalhes-comparador"
+            creditos
             registro={{ url: '/assets/comparadores/caso-perto-1.webp', titulo: 'Sorriso de perto', largura: 1100, altura: 1100 }}
           />
         </Reveal>

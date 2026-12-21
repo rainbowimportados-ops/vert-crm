@@ -57,10 +57,13 @@ export function RotulosAntesDepois({ antes = true, depois = true }: { antes?: bo
 export function ComparadorSorriso({
   registro,
   className = '',
+  creditos = false,
   children,
 }: {
   registro: Registro
   className?: string
+  /** A linha de créditos aparece uma vez por seção; a marca d'água fica em toda foto. */
+  creditos?: boolean
   children?: ReactNode
 }) {
   const [carregou, setCarregou] = useState(false)
@@ -109,7 +112,7 @@ export function ComparadorSorriso({
       <input id={id} className="sr-only" type="range" min="0" max="100" value={divisor} disabled={bloqueado}
         aria-valuetext={`${antes} por cento antes, ${depois} por cento depois`}
         onChange={(e) => mover(Number(e.target.value))} />
-      <CreditosMidiaPaciente />
+      {creditos && <CreditosMidiaPaciente />}
     </figure>
   )
 }

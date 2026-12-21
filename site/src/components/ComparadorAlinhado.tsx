@@ -9,7 +9,7 @@ export function ComparadorAlinhado({
   titulo,
   proporcao,
   className = '',
-  creditos = true,
+  creditos = false,
 }: {
   par: ParAlinhado
   titulo: string

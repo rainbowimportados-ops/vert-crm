@@ -217,7 +217,6 @@ function PerfilApp({ perfil: fixo, vivo }: { perfil: PerfilInstagramApp; vivo?: 
           </li>
         ))}
       </ul>
-      <CreditosMidiaPaciente className="ig-app__creditos" />
     </article>
   )
 }
@@ -266,6 +265,7 @@ export function InstagramSecao() {
               </div>
             </Reveal>
           ))}
+          <CreditosMidiaPaciente className="text-center lg:col-span-2" />
         </div>
       </div>
     </section>

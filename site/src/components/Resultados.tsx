@@ -66,7 +66,6 @@ export function Resultados() {
               <p className="olho-linha">Resultado em vídeo</p>
               <p className="mt-4 font-display text-3xl font-light text-conteudo">Veja o sorriso em movimento.</p>
               <p className="mt-3 text-sm text-conteudo-suave">Em câmera lenta e sem som. Toque no vídeo para controlar.</p>
-              <CreditosMidiaPaciente />
             </figcaption>
           </figure>
         </Reveal>

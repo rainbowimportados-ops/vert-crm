@@ -80,3 +80,6 @@
   .sorriso-barra .rotulo-curto{display:inline}
   .sorriso-barra button{padding-inline:.7rem}
 }
+
+/* Vem por último: no celular os três botões dividem a largura sem vazar. */
+@media(max-width:640px){.sorriso-barra button{min-width:0;padding-inline:.35rem}}
