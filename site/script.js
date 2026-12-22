@@ -458,8 +458,11 @@ function registrarClique(botao, unidade = null, evento = null) {
   void fetch(`${SUPABASE_URL}/rest/v1/digital_card_clicks`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`, Prefer: 'return=minimal' }, body: JSON.stringify(payload) }).catch(() => {});
 }
 
+// Faixa na base da tela, sem bloquear o cartão: nada é medido antes da escolha.
 function openPrivacyDialog() {
-  privacyDialog.showModal();
+  if (privacyDialog.open) return;
+  privacyDialog.show();
+  if (privacyDialog.contains(document.activeElement)) document.activeElement.blur();
 }
 
 function initializePrivacy() {

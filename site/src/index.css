@@ -647,14 +647,24 @@
     rgb(43 27 20 / .97) 89%, rgb(43 27 20 / 0) 100%);
 }
 /* Escolha de privacidade: duas ações equivalentes e acesso ao site em ambas. */
-.aviso-privacidade{width:min(calc(100% - 2rem),31rem);max-height:min(90vh,720px);padding:0;border:1px solid rgb(var(--cor-borda-forte));border-radius:1.5rem;background:rgb(var(--cor-superficie));color:rgb(var(--cor-conteudo));box-shadow:0 30px 90px rgb(0 0 0/.3)}
-.aviso-privacidade::backdrop{background:rgb(24 15 10/.75);backdrop-filter:blur(8px)}
-.aviso-privacidade__corpo{padding:clamp(1.5rem,5vw,2.5rem)}
-.aviso-privacidade__acoes{display:grid;grid-template-columns:1fr;gap:.55rem;margin-top:1.5rem}
-.aviso-privacidade__acoes button{width:100%;min-height:48px;padding:.6rem .8rem;cursor:pointer}
-.aviso-privacidade__autorizar{border:1px solid rgb(var(--cor-marca-forte));border-radius:.8rem;background:rgb(var(--cor-marca-forte));color:rgb(var(--cor-conteudo-inverso));font-size:.95rem;font-weight:700}
-.aviso-privacidade__recusar{border:0;background:transparent;color:rgb(var(--cor-conteudo));font-size:.8rem;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+/* Aviso de cookies: faixa de vidro no canto, sem cobrir a página. */
+.aviso-privacidade{position:fixed;inset:auto auto 1.25rem 1.25rem;z-index:55;width:min(calc(100% - 2.5rem),25rem);margin:0;padding:0;border:1px solid rgb(var(--cor-borda-forte));border-radius:1.25rem;background:rgb(var(--cor-superficie)/.94);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);color:rgb(var(--cor-conteudo));box-shadow:0 24px 60px -24px rgb(24 15 10/.45)}
+.aviso-privacidade[open]{animation:aviso-sobe 420ms cubic-bezier(.2,.7,.2,1) both}
+@keyframes aviso-sobe{from{opacity:0;transform:translateY(12px)}}
+.aviso-privacidade__corpo{padding:1.1rem 1.2rem 1.05rem}
+.aviso-privacidade__detalhes{margin-top:.4rem;font-size:.75rem;line-height:1.55;color:rgb(var(--cor-conteudo-suave))}
+.aviso-privacidade__detalhes summary{display:inline-block;min-height:28px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.aviso-privacidade__detalhes p{margin-top:.25rem}
+.aviso-privacidade__acoes{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.6rem;margin-top:.8rem}
+.aviso-privacidade__acoes button{min-height:44px;cursor:pointer}
+.aviso-privacidade__autorizar{padding:.5rem 1.6rem;border:1px solid rgb(var(--cor-marca-forte));border-radius:.8rem;background:rgb(var(--cor-marca-forte));color:rgb(var(--cor-conteudo-inverso));font-size:.875rem;font-weight:600}
+.aviso-privacidade__recusar{padding:.5rem .25rem;border:0;background:transparent;color:rgb(var(--cor-conteudo));font-size:.8125rem;font-weight:500;text-align:left;text-decoration:underline;text-underline-offset:4px}
 .aviso-privacidade__acoes button:focus-visible{outline:3px solid rgb(var(--cor-marca-forte));outline-offset:3px}
+/* Celular: baixo o bastante para não cobrir o botão de agendar da primeira tela. */
+@media(max-width:640px){.aviso-privacidade{inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom)) .75rem;width:auto}.aviso-privacidade__corpo{padding:.8rem 1rem .75rem}.aviso-privacidade h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.aviso-privacidade__texto>p{margin-top:0;font-size:.78rem;line-height:1.5}.aviso-privacidade__detalhes{margin-top:.15rem}.aviso-privacidade__acoes{margin-top:.45rem}}
+/* Computador: faixa baixa e centralizada, que deixa o conteúdo da primeira tela à vista. */
+@media(min-width:1024px){.aviso-privacidade{inset:auto 0 1.25rem 0;width:min(calc(100% - 4rem),60rem);margin-inline:auto}.aviso-privacidade__corpo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.5rem;padding:1rem 1.25rem 1rem 1.5rem}.aviso-privacidade__acoes{margin-top:0;grid-template-columns:auto auto;gap:1.1rem}}
+@media(prefers-reduced-motion:reduce){.aviso-privacidade[open]{animation:none}}
 
 .captura__principal {
   display: inline-flex;
@@ -837,3 +847,21 @@
   border-width: 1.5px;
   border-radius: 14px;
 }
+
+/* Como funciona: linha do tempo com marcadores de vidro. */
+.etapas-linha{position:relative;display:grid;gap:1.75rem;margin-inline:0;padding:0;list-style:none}
+.etapas-linha::before{content:'';position:absolute;left:1.5rem;top:1.5rem;bottom:1.5rem;width:1px;background:linear-gradient(rgb(var(--cor-borda-forte)),rgb(var(--cor-borda-forte)/.25))}
+.etapas-linha__item{position:relative;display:grid;grid-template-columns:3rem 1fr;gap:1.1rem;align-items:start}
+.etapas-linha__numero{position:relative;z-index:1;display:grid;place-items:center;width:3rem;height:3rem;border:1px solid rgb(var(--cor-borda-forte));border-radius:999px;background:linear-gradient(145deg,rgb(255 255 255/.95),rgb(var(--cor-superficie)));box-shadow:inset 0 1px 0 #fff,0 10px 24px -14px rgb(43 27 20/.45);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.15rem;font-variant-numeric:tabular-nums;color:rgb(var(--cor-realce-escuro))}
+.etapas-linha__item>div{padding-top:.55rem}
+@media(min-width:1024px){
+  .etapas-linha{grid-template-columns:repeat(4,1fr);gap:2.25rem}
+  .etapas-linha::before{left:1.5rem;right:1.5rem;top:1.5rem;bottom:auto;width:auto;height:1px;background:linear-gradient(90deg,rgb(var(--cor-borda-forte)),rgb(var(--cor-borda-forte)/.25))}
+  .etapas-linha__item{grid-template-columns:1fr;gap:1.4rem}
+  .etapas-linha__item>div{padding-top:0;padding-right:.5rem}
+}
+
+/* Por que a Vert: cartões de vidro numerados. */
+.diferencial-cartao{position:relative;padding:1.4rem 1.4rem 1.5rem;border-radius:1.25rem;background:linear-gradient(145deg,rgb(255 255 255/.85),rgb(var(--cor-superficie)/.6))}
+.diferencial-cartao__numero{display:block;margin-bottom:.9rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.05rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:rgb(var(--cor-realce-escuro))}
+.diferencial-cartao__numero::after{content:'';display:block;width:1.75rem;height:1px;margin-top:.55rem;background:rgb(var(--cor-realce-escuro)/.5)}
