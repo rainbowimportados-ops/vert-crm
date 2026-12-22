@@ -71,14 +71,9 @@
           <span class="nav-group-label">Atendimento</span>
           <button class="nav-link is-active" data-section="visao-geral"><span aria-hidden="true">⌂</span>Visão geral</button>
           <button class="nav-link" data-section="contatos"><span aria-hidden="true">◉</span>Leads</button>
-          <button class="nav-link" data-section="pipeline"><span aria-hidden="true">▥</span>Pipeline</button>
           <button class="nav-link" data-section="avaliacoes"><span aria-hidden="true">◇</span>Avaliações</button>
-          <button class="nav-link" data-section="pacientes"><span aria-hidden="true">♙</span>Pacientes interessados</button>
-          <button class="nav-link" data-section="agenda"><span aria-hidden="true">▦</span>Agenda</button>
           <button class="nav-link" data-section="acessos"><span aria-hidden="true">◎</span>Instagram e acessos</button>
-          <button class="nav-link" data-section="campanhas-crm"><span aria-hidden="true">✦</span>Campanhas</button>
-          <button class="nav-link" data-section="origens"><span aria-hidden="true">↗</span>Origens</button>
-          <button class="nav-link" data-section="relatorios"><span aria-hidden="true">▤</span>Relatórios</button>
+          <button class="nav-link" data-section="origens"><span aria-hidden="true">↗</span>Google Ads</button>
           <span class="nav-group-label">Site e cartão</span>
           <button class="nav-link" data-section="site"><span aria-hidden="true">▣</span>Editar site</button>
           <button class="nav-link" data-section="casos"><span aria-hidden="true">◐</span>Antes e depois</button>
@@ -97,13 +92,8 @@
           <span>Área do painel</span>
           <select id="mobile-section-nav" aria-label="Escolha a área do painel">
             <option value="visao-geral">Visão geral</option>
-            <option value="pipeline">Pipeline</option>
             <option value="avaliacoes">Avaliações</option>
-            <option value="pacientes">Pacientes interessados</option>
-            <option value="agenda">Agenda</option>
-            <option value="campanhas-crm">Campanhas</option>
-            <option value="origens">Origens</option>
-            <option value="relatorios">Relatórios</option>
+            <option value="origens">Google Ads</option>
             <option value="equipe">Equipe e acesso</option>
             <option value="site">Editar site</option>
             <option value="casos">Antes e depois</option>
@@ -298,7 +288,7 @@
 
             <section class="panel" data-panel="contatos">
               <div class="panel__heading"><div><p class="eyebrow">Site + cartão</p><h2>Contatos</h2></div><div class="ops-heading-actions"><button type="button" class="small-action" data-new-lead>+ Novo contato</button><button type="button" class="small-action" id="refresh-leads">Atualizar</button></div></div>
-              <p class="helper">Todos os formulários enviados. Acompanhe a etapa, registre a próxima ação e retome a conversa pelo WhatsApp.</p>
+              <p class="helper">Todos os formulários enviados pelo site e pelo cartão. A etapa avança sozinha pelo WhatsApp: vai para <strong>Em contato</strong> quando a equipe responde e para <strong>Agendado</strong> quando envia a mensagem “Sua consulta foi agendada” com data e horário. O atendimento do dia a dia é feito no CRM.</p>
               <div class="crm-summary" id="crm-summary" aria-label="Resumo do atendimento"></div>
               <div class="lead-toolbar" aria-label="Ferramentas dos contatos">
                 <label class="lead-search">
@@ -333,48 +323,15 @@
               <div class="leads-list" id="leads-list"><div class="empty-state"><strong>Carregando contatos…</strong></div></div>
             </section>
 
-            <section class="panel" data-panel="pipeline">
-              <div class="panel__heading"><div><p class="eyebrow">Atendimento</p><h2>Funil de atendimento</h2></div><button type="button" class="small-action" data-new-lead>+ Novo contato</button></div>
-              <p class="helper">O funil avança sozinho pelo WhatsApp: vai para <strong>Em contato</strong> quando a equipe responde e para <strong>Agendado</strong> quando envia a mensagem “Sua consulta foi agendada” com data e horário. Concluído e Perdido continuam manuais. Você ainda pode arrastar os cartões ou abrir um lead para ajustar.</p>
-              <div class="ops-toolbar"><input id="pipeline-search" type="search" placeholder="Buscar nome, telefone ou interesse" aria-label="Buscar no pipeline" /><select id="pipeline-unit" aria-label="Filtrar unidade"><option value="all">Todas as unidades</option><option value="Franca">Franca</option><option value="Ribeirão Preto">Ribeirão Preto</option></select></div>
-              <div class="pipeline-board" id="pipeline-board"></div>
-            </section>
-
             <section class="panel" data-panel="avaliacoes">
-              <div class="panel__heading"><div><p class="eyebrow">Agenda comercial</p><h2>Avaliações</h2></div><button type="button" class="small-action" data-jump-panel="agenda">Ver agenda →</button></div>
+              <div class="panel__heading"><div><p class="eyebrow">Agenda comercial</p><h2>Avaliações</h2></div></div>
               <div class="ops-list" id="evaluations-list"></div>
             </section>
 
-            <section class="panel" data-panel="pacientes">
-              <div class="panel__heading"><div><p class="eyebrow">Captação de pacientes</p><h2>Pacientes interessados</h2></div></div>
-              <p class="helper">Pessoas que pediram atendimento pelo site ou cartão. O prontuário clínico é gerenciado no sistema da clínica.</p>
-              <div class="ops-list" id="patients-list"></div>
-            </section>
-
-            <section class="panel" data-panel="agenda">
-              <div class="panel__heading"><div><p class="eyebrow">Avaliações</p><h2>Agenda</h2></div><div class="ops-heading-actions"><button type="button" class="small-action" id="agenda-prev" aria-label="Mês anterior">←</button><strong id="agenda-month"></strong><button type="button" class="small-action" id="agenda-next" aria-label="Próximo mês">→</button></div></div>
-              <p class="helper">Horários registrados nos leads. Confirme disponibilidade com a unidade antes de combinar com o paciente.</p>
-              <div class="agenda-calendar" id="agenda-calendar"></div>
-              <div class="ops-list" id="agenda-list"></div>
-            </section>
-
-            <section class="panel" data-panel="campanhas-crm">
-              <div class="panel__heading"><div><p class="eyebrow">Captação</p><h2>Campanhas</h2></div><button type="button" class="small-action" id="new-campaign">+ Nova campanha</button></div>
-              <p class="helper">Crie links rastreáveis para o site ou cartão. A pausa organiza a campanha no painel; links já compartilhados continuam abrindo.</p>
-              <div class="ops-list" id="campaign-list"></div>
-            </section>
-
             <section class="panel" data-panel="origens">
-              <div class="panel__heading"><div><p class="eyebrow">Aquisição</p><h2>Origens</h2></div></div>
-              <p class="helper">Origem informada no acesso ou nos parâmetros de campanha; contatos sem origem identificada aparecem como “Direto/antigo”.</p>
-              <div class="ops-list" id="origins-list"></div>
+              <div class="panel__heading"><div><p class="eyebrow">Anúncios</p><h2>Google Ads</h2></div></div>
+              <p class="helper">De onde vêm os contatos, mês a mês, fica no <strong>Controle</strong> do CRM. Aqui fica só o envio de quem agendou ao Google Ads, visível para a diretoria.</p>
               <section class="gads-card" id="google-ads-envio" aria-label="Envio de agendados ao Google Ads" hidden></section>
-            </section>
-
-            <section class="panel" data-panel="relatorios">
-              <div class="panel__heading"><div><p class="eyebrow">Resultados</p><h2>Relatórios</h2></div><button type="button" class="small-action" id="report-export">Exportar CSV</button></div>
-              <div class="ops-toolbar"><label>Período <select id="report-period"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="all">Todo o período</option></select></label></div>
-              <div id="reports-content"></div>
             </section>
 
             <section class="panel" data-panel="avisos">
@@ -482,10 +439,6 @@ https://institutovert.app/admin?section=contatos</pre>
       <form id="ops-new-lead-form"><div class="ops-detail-header"><div><span class="eyebrow">Atendimento</span><h2 id="ops-new-lead-title">Novo lead</h2></div><button type="button" class="ops-close" data-close-dialog="ops-new-lead" aria-label="Fechar">×</button></div>
         <div class="ops-form-grid"><label>Nome completo<input name="name" required minlength="2" maxlength="100" /></label><label>Telefone com DDD<input name="phone" required inputmode="tel" minlength="10" maxlength="20" /></label><label>Interesse<select name="lead_type"><option value="appointment">Consulta ou avaliação</option><option value="formation">Curso</option><option value="rental">Locação</option><option value="close_friends">Close Friends</option></select></label><label>Unidade<select name="unit"><option value="">Não definida</option><option>Franca</option><option>Ribeirão Preto</option></select></label><label>Profissão / perfil<select name="profession"><option value="">Não informado</option><option>Dentista</option><option>Profissional da saúde</option><option value="Estudante">Estudante de Odontologia</option></select></label><label class="wide">O cliente autorizou o contato? <input name="consent" type="checkbox" required /></label></div>
         <p class="ops-feedback" id="ops-new-lead-feedback" role="status"></p><div class="ops-dialog-footer"><button type="button" class="button button--ghost" data-close-dialog="ops-new-lead">Cancelar</button><button type="submit" class="button">Cadastrar lead</button></div></form>
-    </dialog>
-    <dialog class="ops-dialog ops-dialog--compact" id="ops-campaign-dialog" aria-labelledby="ops-campaign-title">
-      <form id="ops-campaign-form"><div class="ops-detail-header"><div><span class="eyebrow">Captação</span><h2 id="ops-campaign-title">Nova campanha</h2></div><button type="button" class="ops-close" data-close-dialog="ops-campaign-dialog" aria-label="Fechar">×</button></div>
-        <div class="ops-form-grid"><label class="wide">Nome<input name="name" required minlength="2" maxlength="100" placeholder="Ex.: Lentes Setembro" /></label><label>Identificador do link<input name="slug" required pattern="[a-z0-9][a-z0-9_-]{1,59}" placeholder="lentes-setembro" /></label><label>Destino<select name="destination"><option value="landing">Site</option><option value="digital_card">Cartão</option></select></label></div><p class="ops-feedback" id="ops-campaign-feedback" role="status"></p><div class="ops-dialog-footer"><button type="button" class="button button--ghost" data-close-dialog="ops-campaign-dialog">Cancelar</button><button type="submit" class="button">Criar campanha</button></div></form>
     </dialog>
     <script type="module" src="/admin/admin.js"></script>
   </body>

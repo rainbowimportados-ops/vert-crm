@@ -286,25 +286,6 @@ body:has(#admin-app) {
 #admin-app .crm-summary button span { color: var(--ap-secondary); font-size: 12px; }
 #admin-app .lead-toolbar { padding: 14px 16px; }
 
-/* ── Funil (colunas no estilo de listas agrupadas) ────────────── */
-#admin-app .pipeline-column { border: 0 !important; border-radius: 16px !important; background: rgba(118, 118, 128, .08) !important; box-shadow: none !important; }
-#admin-app .pipeline-column__head { color: var(--ap-label); font-size: 13px; font-weight: 600; }
-#admin-app .pipeline-card {
-  border: 0 !important; border-radius: 12px !important; background: var(--ap-surface) !important; box-shadow: var(--ap-shadow) !important;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-#admin-app .pipeline-card:hover { transform: translateY(-1px); box-shadow: var(--ap-shadow-pop) !important; }
-#admin-app .pipeline-card strong { color: var(--ap-label); }
-#admin-app .pipeline-card :is(small, span:not(.ops-avatar)) { color: var(--ap-secondary); }
-
-/* ── Agenda ───────────────────────────────────────────────────── */
-#admin-app :is(.vert-time-week) { border: 0; border-radius: var(--ap-radius); box-shadow: var(--ap-shadow); }
-#admin-app :is(.vert-hour-slot) { border-color: var(--ap-separator); }
-#admin-app :is(.vert-time-week > header.is-today) { background: var(--ap-accent-tint); color: var(--ap-accent-strong); }
-#admin-app :is(.vert-time-event) {
-  border: 0; border-left: 3px solid var(--ap-accent); border-radius: 6px; background: var(--ap-accent-tint); color: var(--ap-label);
-}
-
 /* ── Folhas e diálogos ─────────────────────────────────────────── */
 .ops-dialog, .ws-dialog, .lead-dialog {
   border: 0 !important; border-radius: 20px !important;
@@ -423,7 +404,6 @@ body:has(#admin-app) {
 
 @media (prefers-reduced-motion: reduce) {
   #admin-app *, .ap-tabbar * { transition: none !important; }
-  #admin-app .pipeline-card:hover { transform: none; }
 }
 
 /* ── Ficha do contato (diálogo fora de #admin-app) ─────────────── */
