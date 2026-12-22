@@ -33,3 +33,6 @@ tools/recon/saida/
 
 # Arquivos locais de recuperacao
 _to_delete/
+
+# Cache da CLI do Supabase
+supabase/.temp/
