@@ -172,3 +172,11 @@ export function IconBrilho({ className = 'h-5 w-5' }: { className?: string }) {
 export function IconCoracao({ className = 'h-5 w-5' }: { className?: string }) {
   return <Traco className={className} d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />
 }
+
+export function IconAmpliar({ className = 'h-5 w-5' }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M9 4H4v5 M15 4h5v5 M9 20H4v-5 M15 20h5v-5" /></svg>
+}
+
+export function IconFechar({ className = 'h-5 w-5' }: { className?: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" className={className} aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18" /></svg>
+}

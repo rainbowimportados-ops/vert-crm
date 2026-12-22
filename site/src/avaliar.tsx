@@ -20,7 +20,7 @@ function Avaliar() {
   const lista = escolhida ? [escolhida] : comLink
 
   return (
-    <div className="min-h-screen bg-fundo text-conteudo">
+    <div className="flex min-h-[100svh] flex-col bg-fundo text-conteudo">
       <header className="border-b border-borda bg-superficie-inversa text-conteudo-inverso">
         <div className="container-vert flex h-[4.5rem] items-center justify-between">
           <a href="/" aria-label={`${clinica.nome} — início`} className="inline-flex min-h-[44px] items-center">
@@ -29,7 +29,7 @@ function Avaliar() {
           <a href="/" className="text-sm text-conteudo-inverso-suave underline-offset-4 hover:underline">Ir ao site</a>
         </div>
       </header>
-      <main className="container-vert max-w-xl py-14 text-center sm:py-20">
+      <main className="container-vert flex max-w-xl flex-1 flex-col justify-center py-14 text-center sm:py-20">
         <p className="olho justify-center">Sua opinião</p>
         <h1 className="titulo-secao mt-3">Como foi o seu atendimento?</h1>
         <p className="lead mt-4">

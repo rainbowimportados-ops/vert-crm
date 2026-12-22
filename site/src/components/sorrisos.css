@@ -83,3 +83,23 @@
 
 /* Vem por último: no celular os três botões dividem a largura sem vazar. */
 @media(max-width:640px){.sorriso-barra button{min-width:0;padding-inline:.35rem}}
+
+/* Tela cheia do antes e depois. */
+.sorriso-ampliar{position:absolute;right:12px;bottom:12px;z-index:3;display:grid;place-items:center;width:44px;height:44px;border:1px solid rgb(255 255 255/.28);border-radius:999px;background:rgb(43 27 20/.38);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);color:#fff;cursor:pointer;transition:background-color 160ms,transform 160ms}
+.sorriso-ampliar:hover{background:rgb(43 27 20/.6)}
+.sorriso-ampliar:active{transform:scale(.94)}
+.sorriso-ampliar:focus-visible,.sorriso-ampliado__fechar:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sorriso-ampliado{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:rgb(24 15 10/.96);color:#fff;overflow:hidden}
+.sorriso-ampliado::backdrop{background:rgb(24 15 10)}
+.sorriso-ampliado[open]{animation:ampliado-entra 240ms cubic-bezier(.2,.7,.2,1) both}
+@keyframes ampliado-entra{from{opacity:0;transform:scale(.985)}}
+.sorriso-ampliado__palco{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:.75rem;height:100%;padding:max(.75rem,env(safe-area-inset-top)) 1rem max(.9rem,env(safe-area-inset-bottom))}
+.sorriso-ampliado__fechar{justify-self:end;display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.4rem .9rem .4rem .7rem;border:1px solid rgb(255 255 255/.22);border-radius:999px;background:rgb(255 255 255/.08);color:#fff;font-size:.8125rem;cursor:pointer}
+.sorriso-ampliado__fechar:hover{background:rgb(255 255 255/.16)}
+.sorriso-ampliado__dica{max-width:34rem;margin:0;color:rgb(255 255 255/.62);font-size:.72rem;line-height:1.5;text-align:center}
+.sorriso-ampliado .sorriso-comparador--amplo{--altura-max:calc(100dvh - 13.5rem);margin:0}
+.sorriso-ampliado .sorriso-janela{box-shadow:0 40px 90px -40px rgb(0 0 0/.8)}
+.sorriso-ampliado .sorriso-barra{border-color:rgb(255 255 255/.2);background:rgb(255 255 255/.08)}
+.sorriso-ampliado .sorriso-barra button{color:#fff}
+.sorriso-ampliado .sorriso-barra button:hover{background:rgb(255 255 255/.14)}
+@media(prefers-reduced-motion:reduce){.sorriso-ampliado[open]{animation:none}.sorriso-ampliar{transition:none}}

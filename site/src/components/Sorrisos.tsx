@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
-import { IconImagem, IconPausa, IconPlay } from './Icon'
+import { createPortal } from 'react-dom'
+import { IconAmpliar, IconFechar, IconImagem, IconPausa, IconPlay } from './Icon'
 import { CreditosMidiaPaciente, MarcaMidiaPaciente } from './MarcaMidiaPaciente'
 import './sorrisos.css'
 import { useLarguraNitida, useTransicao } from './useTransicao'
@@ -41,6 +42,47 @@ export function BarraControles({
   )
 }
 
+/** Botão de vidro no canto da foto: abre a comparação em tela cheia. */
+export function BotaoAmpliar({ aoAbrir }: { aoAbrir: () => void }) {
+  return (
+    <button type="button" className="sorriso-ampliar" onPointerDown={(e) => e.stopPropagation()} onClick={aoAbrir}>
+      <IconAmpliar className="h-[18px] w-[18px]" />
+      <span className="sr-only">Ver em tela cheia</span>
+    </button>
+  )
+}
+
+/**
+ * Tela cheia para ver o antes e depois em tamanho grande. A foto é a mesma,
+ * sem retoque e sem esticar além da resolução dela; muda só o tamanho na tela.
+ */
+export function JanelaAmpliada({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+  const dialogo = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = dialogo.current
+    if (!d) return
+    if (!d.open) d.showModal()
+    const raiz = document.documentElement
+    const antes = raiz.style.overflow
+    raiz.style.overflow = 'hidden'
+    return () => { raiz.style.overflow = antes }
+  }, [])
+  // Fora do cartão de origem, para os recortes de celular não valerem aqui: a foto aparece inteira.
+  return createPortal(
+    <dialog ref={dialogo} className="sorriso-ampliado" aria-label={`${titulo}, em tela cheia`} onClose={aoFechar}
+      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+      <div className="sorriso-ampliado__palco">
+        <button type="button" className="sorriso-ampliado__fechar" onClick={() => dialogo.current?.close()}>
+          <IconFechar /> <span>Fechar</span>
+        </button>
+        {children}
+        <p className="sorriso-ampliado__dica">Arraste a linha para comparar. Fotografia original, sem retoque do resultado.</p>
+      </div>
+    </dialog>,
+    document.body,
+  )
+}
+
 export function RotulosAntesDepois({ antes = true, depois = true }: { antes?: boolean; depois?: boolean }) {
   return (
     <div className="sorriso-rotulos" aria-hidden="true">
@@ -58,12 +100,15 @@ export function ComparadorSorriso({
   registro,
   className = '',
   creditos = false,
+  ampliavel = true,
   children,
 }: {
   registro: Registro
   className?: string
   /** A linha de créditos aparece uma vez por seção; a marca d'água fica em toda foto. */
   creditos?: boolean
+  /** Mostra o botão de tela cheia. Dentro da própria tela cheia fica desligado. */
+  ampliavel?: boolean
   children?: ReactNode
 }) {
   const [carregou, setCarregou] = useState(false)
@@ -73,6 +118,7 @@ export function ComparadorSorriso({
   const { divisor, reproduzindo, mover, alternar } = useTransicao(figura, !bloqueado)
   const larguraMaxima = useLarguraNitida(registro.largura)
   const id = useId()
+  const [ampliado, setAmpliado] = useState(false)
 
   function arrastar(evento: PointerEvent<HTMLDivElement>) {
     const area = evento.currentTarget.getBoundingClientRect()
@@ -102,6 +148,7 @@ export function ComparadorSorriso({
         <MarcaMidiaPaciente />
         <div className="sorriso-divisor sorriso-divisor--sutil" style={{ left: `${divisor}%` }} aria-hidden="true" />
         <RotulosAntesDepois antes={divisor > 12} depois={divisor < 88} />
+        {ampliavel && !bloqueado && <BotaoAmpliar aoAbrir={() => setAmpliado(true)} />}
         {children}
       </div>
       <BarraControles reproduzindo={reproduzindo} bloqueado={bloqueado}
@@ -113,6 +160,11 @@ export function ComparadorSorriso({
         aria-valuetext={`${antes} por cento antes, ${depois} por cento depois`}
         onChange={(e) => mover(Number(e.target.value))} />
       {creditos && <CreditosMidiaPaciente />}
+      {ampliado && (
+        <JanelaAmpliada titulo={registro.titulo} aoFechar={() => setAmpliado(false)}>
+          <ComparadorSorriso registro={registro} ampliavel={false} className="sorriso-comparador--amplo" />
+        </JanelaAmpliada>
+      )}
     </figure>
   )
 }

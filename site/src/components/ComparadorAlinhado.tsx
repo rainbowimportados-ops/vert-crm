@@ -1,6 +1,6 @@
-import { useId, useRef, type CSSProperties, type PointerEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { enquadrar, proporcaoDoPar, type ParAlinhado } from '../lib/casos'
-import { BarraControles, RotulosAntesDepois } from './Sorrisos'
+import { BarraControles, BotaoAmpliar, JanelaAmpliada, RotulosAntesDepois } from './Sorrisos'
 import { CreditosMidiaPaciente, MarcaMidiaPaciente } from './MarcaMidiaPaciente'
 import { useLarguraNitida, useTransicao } from './useTransicao'
 
@@ -10,6 +10,7 @@ export function ComparadorAlinhado({
   proporcao,
   className = '',
   creditos = false,
+  ampliavel = true,
 }: {
   par: ParAlinhado
   titulo: string
@@ -17,10 +18,12 @@ export function ComparadorAlinhado({
   proporcao?: number
   className?: string
   creditos?: boolean
+  ampliavel?: boolean
 }) {
   const figura = useRef<HTMLElement>(null)
   const { divisor, reproduzindo, mover, alternar } = useTransicao(figura)
   const id = useId()
+  const [ampliado, setAmpliado] = useState(false)
   const razao = proporcao ?? proporcaoDoPar(par)
   const camadas = enquadrar(par, razao)
   const larguraMaxima = useLarguraNitida(
@@ -57,6 +60,7 @@ export function ComparadorAlinhado({
         <MarcaMidiaPaciente />
         <div className="sorriso-divisor sorriso-divisor--sutil" style={{ left: `${divisor}%` }} aria-hidden="true" />
         <RotulosAntesDepois antes={divisor > 12} depois={divisor < 88} />
+        {ampliavel && <BotaoAmpliar aoAbrir={() => setAmpliado(true)} />}
       </div>
       <BarraControles
         reproduzindo={reproduzindo}
@@ -70,6 +74,11 @@ export function ComparadorAlinhado({
         aria-valuetext={`${antes} por cento antes, ${100 - antes} por cento depois`}
         onChange={(e) => mover(Number(e.target.value))} />
       {creditos && <CreditosMidiaPaciente />}
+      {ampliado && (
+        <JanelaAmpliada titulo={titulo} aoFechar={() => setAmpliado(false)}>
+          <ComparadorAlinhado par={par} titulo={titulo} proporcao={proporcao} ampliavel={false} className="sorriso-comparador--amplo" />
+        </JanelaAmpliada>
+      )}
     </figure>
   )
 }
