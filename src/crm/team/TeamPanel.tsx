@@ -28,7 +28,7 @@ const PERMS = [
   { key: "contacts", label: "Pacientes" },
   { key: "leads", label: "Leads" },
   { key: "campaigns", label: "Campanhas" },
-  { key: "reports", label: "Relatórios" },
+  { key: "reports", label: "Controle" },
   { key: "settings", label: "Configurações" },
 ];
 

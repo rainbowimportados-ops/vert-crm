@@ -88,7 +88,8 @@ export const CRM_NAV: CrmNavItem[] = [
     id: "reports",
     section: "reports",
     module: "reports",
-    label: "Relatórios",
+    // tela de gestão: origem dos leads, funil e estado das integrações
+    label: "Controle",
     icon: BarChart3,
   },
   {
