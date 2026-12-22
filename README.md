@@ -7,11 +7,33 @@ Tudo o que a Vert opera hoje mora aqui, sobre um banco só (Supabase `xiskevunqb
 | `src/` (raiz) | CRM de vendas: WhatsApp (Zernio + Evolution), funil, ativação de pacientes, campanhas, IA | projeto Vercel `vert-crm` |
 | `site/` | Landing, cartão digital (`/cartao`) e painel `/admin` (leads, origens, Google Ads) | projeto Vercel `instituto-vert` (Root Directory = `site`) — institutovert.app |
 | `supabase/` | Migrações e edge functions do CRM **e** do site. Única fonte do banco | Supabase |
-| `conhecimento/` | O "cérebro" da clínica (antigo repo vert-cerebro): serviços, preços, regras, tom de voz, decisões. Fonte das IAs | gerado por `python3 conhecimento/ferramentas/gerar_contexto.py` |
+| `.claude/skills/vert-closer/` | Skill comercial VERT Closer (copiloto de vendas e WhatsApp). Também gera `supabase/functions/crm-ativacao/skill.ts` | `python3 scripts/gerar-skill-closer.py` |
 | `docs/sante/` | Mapeamento do Santé (rotas, agenda) para o conector `crm-clinica` | — |
 | `docs/especificacao/financeiro-estoque/` | Especificação do controle financeiro e de estoque interno (vinda do sistema-odonto). Ainda não implementado | — |
 
-Repositórios antigos absorvidos aqui (só leitura, para arquivar): Landing-page-anita-vert, vert-cerebro, vertcontrol, vert-clinica, vert_clinic_system, sistema-odonto.
+## Cérebro da clínica (fora deste repositório)
+
+O conhecimento da clínica (serviços, preços, horários, recesso, regras, tom de voz, decisões) mora **só** no repositório **`vert-cerebro`**: é lá que a equipe edita e onde a Base Vert (`vert-base`) grava. Este repositório não guarda cópia dele.
+
+O copiloto do CRM recebe o conhecimento num arquivo gerado. Depois de mudar o cérebro, atualize assim (com o `vert-cerebro` clonado ao lado deste repositório e com `git pull`):
+
+```bash
+python3 scripts/gerar-conhecimento-crm.py ../vert-cerebro
+```
+
+Isso regrava `supabase/functions/_shared/conhecimento-clinica.ts`. Depois, faça o commit e publique a edge function `crm-ativacao`. Arquivos internos que não servem para vendas ficam de fora, porque este repositório é público.
+
+## Repositórios da Vert
+
+| Repositório | Situação |
+|---|---|
+| `vert-crm` (este) | Ativo: CRM, site, banco e skill comercial |
+| `vert-cerebro` | Ativo: cérebro oficial da clínica |
+| `vert-base` | Ativo: site privado da equipe para ler e editar o cérebro |
+| `evo-mcp` | Ativo: conector do WhatsApp (WAHA) usado pelo Claude |
+| `sistema-odonto` | Em construção: SaaS odontológico novo (especificação de financeiro e estoque já trazida para cá) |
+| `Landing-page-anita-vert` | Absorvido em `site/`. Só leitura, para arquivar |
+| `vertcontrol`, `vert-clinica`, `vert_clinic_system` | Parados. Só referência, para arquivar |
 
 ## CRM
 

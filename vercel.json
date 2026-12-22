@@ -29,5 +29,5 @@
       ]
     }
   ],
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . \":(exclude)site\" \":(exclude)conhecimento\" \":(exclude)docs\" \":(exclude)supabase\""
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . \":(exclude)site\" \":(exclude)docs\" \":(exclude)supabase\""
 }
