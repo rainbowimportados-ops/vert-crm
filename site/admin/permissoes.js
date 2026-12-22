@@ -6,9 +6,9 @@
 
 /** Área de permissão de cada seção do painel. */
 export const AREA_DA_SECAO = {
-  'visao-geral': 'relatorios', relatorios: 'relatorios', origens: 'relatorios', acessos: 'relatorios',
-  'meu-dia': 'leads', contatos: 'leads', pipeline: 'leads', tarefas: 'leads', agenda: 'leads', avaliacoes: 'leads', pacientes: 'leads',
-  formularios: 'campanhas', 'campanhas-crm': 'campanhas', 'links-qr': 'campanhas',
+  'visao-geral': 'relatorios', origens: 'relatorios', acessos: 'relatorios',
+  'meu-dia': 'leads', contatos: 'leads', tarefas: 'leads', avaliacoes: 'leads',
+  formularios: 'campanhas', 'links-qr': 'campanhas',
   site: 'site', historico: 'site',
   casos: 'casos',
   empresa: 'cartao', unidades: 'cartao', links: 'cartao', formacoes: 'cartao', campanhas: 'cartao', depoimentos: 'cartao',
@@ -20,9 +20,9 @@ export const AREA_DA_SECAO = {
 
 /** Áreas configuráveis, na ordem em que aparecem na tela de permissões. */
 export const AREAS = [
-  ['leads', 'Contatos e atendimento', 'Contatos, funil, agenda, avaliações, pacientes, tarefas e Meu dia'],
-  ['relatorios', 'Visão geral e relatórios', 'Indicadores, relatórios, origens e acessos ao cartão'],
-  ['campanhas', 'Captação', 'Campanhas, formulários, links e QR codes'],
+  ['leads', 'Contatos e atendimento', 'Contatos, avaliações, tarefas e Meu dia'],
+  ['relatorios', 'Visão geral e indicadores', 'Indicadores, envio ao Google Ads e acessos ao cartão'],
+  ['campanhas', 'Captação', 'Formulários, links e QR codes'],
   ['site', 'Editar site', 'Textos e seções do site, histórico de alterações'],
   ['casos', 'Antes e depois', 'Fotos de pacientes, análise e publicação dos casos'],
   ['cartao', 'Cartão digital', 'Dados da empresa, unidades, WhatsApp, formações, promoções e depoimentos'],

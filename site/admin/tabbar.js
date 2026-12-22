@@ -6,7 +6,7 @@
 const ICONES = {
   inicio: '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>',
   contatos: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>',
-  funil: '<path d="M4 5h16l-6 7.5V18l-4 2v-7.5z"/>',
+  site: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17"/>',
   agenda: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/>',
   mais: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
 };
@@ -14,8 +14,8 @@ const ICONES = {
 const ABAS = [
   { secao: 'visao-geral', texto: 'Início', icone: 'inicio' },
   { secao: 'contatos', texto: 'Contatos', icone: 'contatos' },
-  { secao: 'pipeline', texto: 'Funil', icone: 'funil' },
-  { secao: 'agenda', texto: 'Agenda', icone: 'agenda' },
+  { secao: 'avaliacoes', texto: 'Avaliações', icone: 'agenda' },
+  { secao: 'site', texto: 'Site', icone: 'site' },
 ];
 
 export function initTabbar() {

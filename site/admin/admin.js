@@ -14,14 +14,9 @@ import './apple.css';
 const navIconPaths = {
   'visao-geral':'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   contatos:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>',
-  pipeline:'<path d="M4 4h16v4H4zM5 8l5 6v6l4-2v-4l5-6"/>',
   avaliacoes:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-  pacientes:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 7a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4"/>',
-  agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
   acessos:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3"/>',
-  'campanhas-crm':'<path d="M4 10v4h4l9 5V5l-9 5zM8 14l1 6h3m8-10a3 3 0 0 1 0 4"/>',
-  origens:'<path d="M4 19 19 4m-8 0h8v8M4 12v7h7"/>',
-  relatorios:'<path d="M4 20V10m5 10V4m5 16v-7m5 7V8M3 21h18"/>',
+  origens:'<path d="M4 10v4h4l9 5V5l-9 5zM8 14l1 6h3m8-10a3 3 0 0 1 0 4"/>',
   site:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-14-3h.01m3 0h.01"/>',
   casos:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M7 15l2-2 2 2m2-4 2-2 3 3"/>',
   empresa:'<path d="M4 21V6l8-3 8 3v15M2 21h20M9 21v-7h6v7M8 8h.01M16 8h.01"/>',
@@ -270,13 +265,8 @@ const sectionDetails = {
   links: { title: 'WhatsApp e contatos', context: 'Configuração do atendimento' },
   formacoes: { title: 'Formações e cursos', context: 'Conteúdo do cartão' },
   contatos: { title: 'CRM de contatos', context: 'Site e cartão · atendimento' },
-  pipeline: { title: 'Pipeline', context: 'Etapas de atendimento' },
   avaliacoes: { title: 'Avaliações', context: 'Agendamentos de leads' },
-  pacientes: { title: 'Pacientes interessados', context: 'Contatos de pacientes' },
-  agenda: { title: 'Agenda', context: 'Avaliações' },
-  'campanhas-crm': { title: 'Campanhas', context: 'Links de captação' },
-  origens: { title: 'Origens', context: 'Aquisição de leads' },
-  relatorios: { title: 'Relatórios', context: 'Resultados de captação' },
+  origens: { title: 'Google Ads', context: 'Envio de quem agendou' },
   avisos: { title: 'Avisos', context: 'Aviso de lead novo' },
   equipe: { title: 'Equipe e acesso', context: 'Permissões' },
   site: { title: 'Editar site', context: 'Conteúdo e identidade' },
@@ -307,10 +297,9 @@ function activatePanel(section, shouldScroll = false) {
   // Editores embutidos (/config) só carregam quando a área é aberta.
   const frame = panel.querySelector('iframe.site-editor-frame[data-src]');
   if (frame && !frame.src) frame.src = frame.dataset.src;
-  saveButton.hidden = nivelDaSecao(section) !== 'editar' || Boolean(workspaceSections[section]) || ['site', 'casos', 'contatos', 'pipeline', 'avaliacoes', 'pacientes', 'agenda', 'campanhas-crm', 'origens', 'relatorios', 'avisos', 'equipe', 'acessos', 'visao-geral'].includes(section);
+  saveButton.hidden = nivelDaSecao(section) !== 'editar' || Boolean(workspaceSections[section]) || ['site', 'casos', 'contatos', 'avaliacoes', 'origens', 'avisos', 'equipe', 'acessos', 'visao-geral'].includes(section);
   saveStatus.hidden = saveButton.hidden;
   document.querySelector('.preview-pane').hidden = saveButton.hidden;
-  operations?.activate(section);
   avisos?.activate(section);
   googleAds?.activate(section);
   void workspace?.activate(section);
@@ -1203,7 +1192,7 @@ async function refreshLeadsIfChanged() {
 setInterval(() => void refreshLeadsIfChanged(), 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshLeadsIfChanged(); });
 
-operations = initOperations({ supabase, refresh: loadLeads, activatePanel, getSession: () => session });
+operations = initOperations({ supabase, refresh: loadLeads, activatePanel });
 initTabbar();
 workspace = initWorkspace({supabase,getLeads:()=>contactLeads,getSession:()=>session,activatePanel,refresh:loadLeads});
 avisos = initAvisos({ supabase });

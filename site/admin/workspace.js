@@ -17,10 +17,10 @@ export const workspaceSections = {
 };
 const groups = [
  ['Início',['visao-geral','meu-dia']],
- ['CRM',['contatos','pipeline','tarefas','agenda','avaliacoes','pacientes']],
- ['Captação',['formularios','campanhas-crm','links-qr']],
+ ['Atendimento',['contatos','avaliacoes','tarefas']],
+ ['Captação',['formularios','links-qr','origens']],
  ['Site e conteúdo',['site','conteudo','midia','casos','empresa','unidades','links','formacoes','campanhas','depoimentos']],
- ['Análises',['relatorios','origens','acessos']],
+ ['Análises',['acessos']],
  ['Administração',['equipe','integracoes','avisos','privacidade','historico']],
 ];
 const esc = (value='') => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,7 +33,7 @@ const option = (value,label,selected) => `<option value="${esc(value)}"${value==
 const select = (name,label,values,value) => `<label>${label}<select name="${name}">${values.map(([v,l])=>option(v,l,value)).join('')}</select></label>`;
 const units = [['','Todas / a definir'],['Franca','Franca'],['Ribeirão Preto','Ribeirão Preto']];
 const intents = [['avaliacao','Avaliação'],['lentes','Lentes'],['estetica','Estética'],['ortodontia','Ortodontia'],['implante','Implante'],['curso','Curso'],['locacao','Locação']];
-const names = {'visao-geral':'Visão geral',contatos:'Contatos',pipeline:'Funil de atendimento'};
+const names = {'visao-geral':'Visão geral',contatos:'Contatos'};
 
 // Mounted before the existing navigation listeners: old links remain valid.
 export function mountWorkspace() {

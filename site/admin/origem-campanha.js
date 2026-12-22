@@ -36,19 +36,3 @@ export const CABECALHO_CSV_CAMPANHA = ['Meio', 'Campanha', 'Conteúdo do anúnci
 export function linhaCsvCampanha(lead) {
   return [lead.utm_medium, lead.utm_campaign, lead.utm_content, lead.utm_term, lead.gclid, lead.gbraid, lead.wbraid, lead.entry_page];
 }
-
-/** Leads por campanha, com quantos viraram avaliação e conversão (etapas do painel). */
-export function agruparPorCampanha(leads) {
-  const grupos = new Map();
-  leads.forEach((lead) => {
-    const nome = nomeCampanha(lead);
-    if (!nome) return;
-    const grupo = grupos.get(nome) || { nome, leads: 0, anuncio: 0, agendados: 0, convertidos: 0 };
-    grupo.leads += 1;
-    if (veioDeAnuncio(lead)) grupo.anuncio += 1;
-    if (lead.pipeline_status === 'agendado' || lead.appointment_at) grupo.agendados += 1;
-    if (lead.pipeline_status === 'concluido') grupo.convertidos += 1;
-    grupos.set(nome, grupo);
-  });
-  return [...grupos.values()].sort((a, b) => b.leads - a.leads);
-}
