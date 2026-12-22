@@ -208,15 +208,29 @@ export const faq: Array<{ pergunta: string; resposta: string; pendente?: boolean
     resposta:
       'A durabilidade depende do caso e dos hábitos de cada paciente. Na avaliação explicamos a expectativa realista para o seu sorriso e a manutenção necessária para preservar o resultado.',
   },
+  // Respostas abaixo: conhecimento/03-atendimento/faq.md (base da clínica).
+  {
+    pergunta: 'As lentes em resina ficam prontas no mesmo dia?',
+    resposta:
+      'Sim. O procedimento é finalizado no mesmo dia, e há um período de até 30 dias de adaptação para ajustes.',
+  },
+  {
+    pergunta: 'Posso escolher a cor do meu sorriso?',
+    resposta: 'Sim. A cor é escolhida por você na consulta, junto com a doutora.',
+  },
+  {
+    pergunta: 'As lentes em resina precisam de manutenção?',
+    resposta: 'Sim, a cada 6 meses, para preservar o resultado.',
+  },
   {
     pergunta: 'Vocês atendem por convênio?',
-    resposta: '',
-    pendente: true,
+    resposta:
+      'Nosso atendimento é particular, não trabalhamos com convênios. Há opções de pagamento à vista ou parcelado no cartão.',
   },
   {
     pergunta: 'Quais são as formas de pagamento?',
-    resposta: '',
-    pendente: true,
+    resposta:
+      'À vista ou parcelado no cartão de crédito. As condições fazem parte do orçamento que você recebe depois da consulta.',
   },
   {
     pergunta: 'Preciso trocar de dentista para fazer só a parte estética?',

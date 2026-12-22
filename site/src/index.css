@@ -860,3 +860,8 @@
   .etapas-linha__item{grid-template-columns:1fr;gap:1.4rem}
   .etapas-linha__item>div{padding-top:0;padding-right:.5rem}
 }
+
+/* Por que a Vert: cartões de vidro numerados. */
+.diferencial-cartao{position:relative;padding:1.4rem 1.4rem 1.5rem;border-radius:1.25rem;background:linear-gradient(145deg,rgb(255 255 255/.85),rgb(var(--cor-superficie)/.6))}
+.diferencial-cartao__numero{display:block;margin-bottom:.9rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.05rem;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:rgb(var(--cor-realce-escuro))}
+.diferencial-cartao__numero::after{content:'';display:block;width:1.75rem;height:1px;margin-top:.55rem;background:rgb(var(--cor-realce-escuro)/.5)}

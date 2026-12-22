@@ -70,7 +70,8 @@ export function JanelaAmpliada({ titulo, aoFechar, children }: { titulo: string;
   // Fora do cartão de origem, para os recortes de celular não valerem aqui: a foto aparece inteira.
   return createPortal(
     <dialog ref={dialogo} className="sorriso-ampliado" aria-label={`${titulo}, em tela cheia`} onClose={aoFechar}
-      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
+      // O palco ocupa a tela toda: tocar na área vazia dele (fora da foto e dos controles) fecha.
+      onClick={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('sorriso-ampliado__palco')) e.currentTarget.close() }}>
       <div className="sorriso-ampliado__palco">
         <button type="button" className="sorriso-ampliado__fechar" onClick={() => dialogo.current?.close()}>
           <IconFechar /> <span>Fechar</span>

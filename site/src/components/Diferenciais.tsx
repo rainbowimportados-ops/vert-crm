@@ -18,11 +18,12 @@ export function Diferenciais() {
           </p>
         </Reveal>
 
-        <div className="trilho grid gap-x-8 gap-y-9 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {diferenciais.map((item, indice) => (
-            <Reveal key={item.titulo} delay={indice * 45}>
-              <div className="diferencial-item interactive-card border-l-2 border-borda-forte pl-5">
-                <h3 className="font-display text-lg text-conteudo">{item.titulo}</h3>
+            <Reveal key={item.titulo} delay={indice * 60} className="h-full">
+              <div className="diferencial-cartao glass-card interactive-card h-full">
+                <span className="diferencial-cartao__numero" aria-hidden="true">{String(indice + 1).padStart(2, '0')}</span>
+                <h3 className="font-display text-xl leading-tight text-conteudo">{item.titulo}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-conteudo-suave">{item.texto}</p>
               </div>
             </Reveal>
