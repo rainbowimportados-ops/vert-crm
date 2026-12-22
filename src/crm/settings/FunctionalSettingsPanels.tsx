@@ -704,7 +704,7 @@ const PERMISSIONS = [
   ["contacts", "Pacientes"],
   ["leads", "Leads"],
   ["campaigns", "Campanhas"],
-  ["reports", "Relatórios"],
+  ["reports", "Controle"],
   ["settings", "Configurações"],
 ] as const;
 

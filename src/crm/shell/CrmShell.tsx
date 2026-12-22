@@ -19,8 +19,7 @@ import type { CrmConversation } from "../sdk/types";
 /**
  * Conversas é a tela em que o CRM abre, então fica no pacote inicial. As outras
  * seis vêm sob demanda: antes, abrir o CRM baixava e executava as sete de uma
- * vez, e a mais cara é Relatórios, que traz o recharts junto — quem só queria
- * atender conversa pagava por uma biblioteca de gráficos que talvez nunca abra.
+ * vez — quem só queria atender conversa pagava por telas que talvez nunca abra.
  *
  * Mesmo recurso que o `src/App.tsx` já usa para carregar o próprio CrmApp.
  */
@@ -30,8 +29,8 @@ const SettingsWorkspace = lazy(() =>
 const CampaignsPanel = lazy(() =>
   import("../campaigns/CampaignsPanel").then((m) => ({ default: m.CampaignsPanel })),
 );
-const ReportsPanel = lazy(() =>
-  import("../reports/ReportsPanel").then((m) => ({ default: m.ReportsPanel })),
+const ControlePanel = lazy(() =>
+  import("../reports/ControlePanel").then((m) => ({ default: m.ControlePanel })),
 );
 const ContactsPanel = lazy(() =>
   import("../contacts/ContactsPanel").then((m) => ({ default: m.ContactsPanel })),
@@ -103,6 +102,14 @@ export function CrmShell({ onExit }: { onExit?: () => void }) {
   const irParaAtivacao = itemAtivacao
     ? () => {
         setActive(itemAtivacao);
+        setSelected(null);
+      }
+    : undefined;
+
+  const itemLeads = allowedNav.find((navItem) => navItem.section === "leads");
+  const irParaLeads = itemLeads
+    ? () => {
+        setActive(itemLeads);
         setSelected(null);
       }
     : undefined;
@@ -215,7 +222,7 @@ export function CrmShell({ onExit }: { onExit?: () => void }) {
         ) : active.section === "reports" ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
             <Suspense fallback={<SkeletonPage />}>
-              <ReportsPanel />
+              <ControlePanel onVerLeads={irParaLeads} />
             </Suspense>
           </div>
         ) : active.section === "team" ? (
