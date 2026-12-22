@@ -208,7 +208,7 @@ export const faq: Array<{ pergunta: string; resposta: string; pendente?: boolean
     resposta:
       'A durabilidade depende do caso e dos hábitos de cada paciente. Na avaliação explicamos a expectativa realista para o seu sorriso e a manutenção necessária para preservar o resultado.',
   },
-  // Respostas abaixo: conhecimento/03-atendimento/faq.md (base da clínica).
+  // Respostas abaixo: 03-atendimento/faq.md do vert-cerebro (o cérebro oficial da clínica).
   {
     pergunta: 'As lentes em resina ficam prontas no mesmo dia?',
     resposta:
