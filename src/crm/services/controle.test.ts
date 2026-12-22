@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fraseControle, resumirLeads, type LeadControle } from "./controle";
+import { fraseControle, lerTodasAsPaginas, resumirLeads, type LeadControle } from "./controle";
 
 const AGORA = new Date(2026, 11, 22, 12); // 22 de dezembro de 2026
 
@@ -64,5 +64,31 @@ describe("frase do Controle", () => {
 
   it("não inventa alerta nem origem quando não há leads", () => {
     expect(fraseControle(resumirLeads([], AGORA))).toEqual({ principal: "Nenhum lead em dezembro até agora.", alerta: null, apoio: null });
+  });
+});
+
+describe("leitura de todas as páginas", () => {
+  const banco = Array.from({ length: 2500 }, (_, i) => i);
+  const buscar = (pedidos: Array<[number, number]>) => async (de: number, ate: number) => {
+    pedidos.push([de, ate]);
+    return banco.slice(de, ate + 1);
+  };
+
+  it("continua pedindo até vir uma página vazia", async () => {
+    const pedidos: Array<[number, number]> = [];
+    const tudo = await lerTodasAsPaginas(buscar(pedidos), 1000);
+    expect(tudo).toHaveLength(2500);
+    expect(tudo[2499]).toBe(2499);
+    expect(pedidos).toEqual([[0, 999], [1000, 1999], [2000, 2999], [2500, 3499]]);
+  });
+
+  it("lê tudo mesmo quando o servidor devolve menos linhas do que o pedido", async () => {
+    const TETO_DO_SERVIDOR = 400;
+    const tudo = await lerTodasAsPaginas(async (de, ate) => banco.slice(de, Math.min(ate + 1, de + TETO_DO_SERVIDOR)), 1000);
+    expect(tudo).toEqual(banco);
+  });
+
+  it("devolve vazio quando não há nada", async () => {
+    expect(await lerTodasAsPaginas(async () => [], 1000)).toEqual([]);
   });
 });

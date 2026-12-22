@@ -97,6 +97,28 @@ export function fraseControle(r: ResumoControle): FraseControle {
   return { principal, alerta, apoio: partes.length ? partes.join(" ") : null };
 }
 
+/** Linhas pedidas por vez. O servidor pode devolver menos (o padrão do Supabase é 1.000 no máximo). */
+export const TAMANHO_DA_PAGINA = 1000;
+
+/**
+ * Lê todas as páginas de uma consulta. O funil e o total são sobre todos os
+ * leads da clínica: parar na primeira página mostraria um total menor sem avisar.
+ *
+ * Só para quando uma página vem vazia. Parar em "veio menos que o pedido" quebraria
+ * se o servidor tiver um teto de linhas menor que o tamanho pedido.
+ */
+export async function lerTodasAsPaginas<T>(
+  buscar: (de: number, ate: number) => Promise<T[]>,
+  tamanho = TAMANHO_DA_PAGINA,
+): Promise<T[]> {
+  const tudo: T[] = [];
+  for (;;) {
+    const pagina = await buscar(tudo.length, tudo.length + tamanho - 1);
+    if (pagina.length === 0) return tudo;
+    tudo.push(...pagina);
+  }
+}
+
 export function useControle() {
   const { organizationId } = useCrmContext();
   return useQuery({
@@ -104,14 +126,20 @@ export function useControle() {
     enabled: !!organizationId,
     staleTime: 60_000,
     queryFn: async (): Promise<ResumoControle> => {
-      const { data, error } = await supabase
-        .from("crm_leads")
-        .select("status, source, utm, created_at")
-        .eq("organization_id", organizationId)
-        .order("created_at", { ascending: false })
-        .limit(5000);
-      if (error) throw error;
-      return resumirLeads((data ?? []) as unknown as LeadControle[], new Date());
+      const leads = await lerTodasAsPaginas<LeadControle>(async (de, ate) => {
+        const { data, error } = await supabase
+          .from("crm_leads")
+          .select("status, source, utm, created_at")
+          .eq("organization_id", organizationId)
+          // ordem estável: sem o desempate por id, leads criados no mesmo instante
+          // poderiam cair em duas páginas ou em nenhuma
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(de, ate);
+        if (error) throw error;
+        return (data ?? []) as unknown as LeadControle[];
+      });
+      return resumirLeads(leads, new Date());
     },
   });
 }

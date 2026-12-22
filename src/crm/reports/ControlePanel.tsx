@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SkeletonText } from "@/components/ui/skeletons";
@@ -253,18 +254,22 @@ function Integracoes() {
   );
 }
 
-const TRINTA_DIAS = (() => {
-  const d = new Date();
-  d.setDate(d.getDate() - 30);
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
-})();
-const AGORA_ISO = new Date().toISOString();
+/** Janela dos últimos 30 dias, contada a partir de agora. */
+function ultimosTrintaDias(): { de: string; ate: string } {
+  const de = new Date();
+  de.setDate(de.getDate() - 30);
+  de.setHours(0, 0, 0, 0);
+  return { de: de.toISOString(), ate: new Date().toISOString() };
+}
 
 /** O que a antiga tela de Relatórios tinha de real: atendimento da caixa escolhida. */
 function Atendimento() {
   const { activeConnection } = useCrmContext();
-  const { data: r, isPending, fetchStatus, isError } = useReport(TRINTA_DIAS, AGORA_ISO);
+  // Calculada a cada vez que a tela abre (e fixa enquanto está aberta, para a consulta
+  // não mudar de chave a cada render). Fora do componente, a data ficava presa ao
+  // momento em que o CRM foi carregado.
+  const [janela] = useState(ultimosTrintaDias);
+  const { data: r, isPending, fetchStatus, isError } = useReport(janela.de, janela.ate);
   if (isPending && fetchStatus === "idle") return null; // sem caixa ativa: não há o que mostrar
   if (isError) return null;
 
