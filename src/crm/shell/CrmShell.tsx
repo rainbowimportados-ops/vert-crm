@@ -16,6 +16,8 @@ import { useCrmContext } from "../provider/CrmProvider";
 import { useCrmRealtime } from "../services/conversations";
 import type { CrmConversation } from "../sdk/types";
 
+import { telaDeConfiguracao } from "../settings/tela-config";
+
 /**
  * Conversas é a tela em que o CRM abre, então fica no pacote inicial. As outras
  * seis vêm sob demanda: antes, abrir o CRM baixava e executava as sete de uma
@@ -70,8 +72,16 @@ export function CrmShell({ onExit }: { onExit?: () => void }) {
       ).filter((item) => canAccessCrmNav(item, role, permissions)),
     [manifest.modules, permissions, role],
   );
+  // Link direto vindo do admin do site: /?config=whatsapp abre Configurações
+  // já na tela pedida. Valor desconhecido é ignorado.
+  const [configInicial] = useState(() =>
+    telaDeConfiguracao(new URLSearchParams(window.location.search).get("config")),
+  );
   const [active, setActive] = useState<CrmNavItem>(
-    () => allowedNav[0] ?? CRM_NAV[0],
+    () =>
+      (configInicial && allowedNav.find((item) => item.section === "settings")) ||
+      allowedNav[0] ||
+      CRM_NAV[0],
   );
   const [selected, setSelected] = useState<CrmConversation | null>(null);
 
@@ -187,7 +197,7 @@ export function CrmShell({ onExit }: { onExit?: () => void }) {
           </div>
         ) : active.section === "settings" ? (
           <Suspense fallback={<SkeletonPage />}>
-            <SettingsWorkspace key={active.id} initial="general" />
+            <SettingsWorkspace key={active.id} initial={configInicial ?? "general"} />
           </Suspense>
         ) : active.section === "contacts" ? (
           <div className="min-h-0 flex-1 overflow-y-auto">

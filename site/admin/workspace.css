@@ -70,3 +70,17 @@
 /* Área só de leitura para quem tem permissão "só ver". */
 .aviso-somente-leitura { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #e3d3bd; border-radius: 9px; background: #fbf6ee; color: #6b4e33; font-size: .72rem; font-weight: 500; }
 [data-somente-leitura] [data-new-lead], [data-somente-leitura] .lead-selection-bar, [data-somente-leitura] #new-campaign { display: none !important; }
+/* Aba Integrações: selo de estado, fatos e avisos. */
+#admin-app .ws-pill.ws-pill--ok{background:#e4efe6!important;color:#235a34!important}#admin-app .ws-pill.ws-pill--alerta{background:#fbecd2!important;color:#7a4a05!important}#admin-app .ws-pill.ws-pill--erro{background:#f8dedb!important;color:#8a231b!important}#admin-app .ws-pill.ws-pill--neutro{background:#eeeae6!important;color:#5f5148!important}
+.ws-pill--ok::before,.ws-pill--alerta::before,.ws-pill--erro::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:currentColor;vertical-align:middle}
+.ws-integration__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.ws-integration__head h3{margin:0;font-size:17px}
+.app .ws-integration .ws-integration__faz{margin:0 0 14px;color:#4c3a30}
+.ws-facts{display:grid;gap:0;margin:0 0 14px;border-top:1px solid #eee7e0}.ws-facts>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #eee7e0;font-size:13px}.ws-facts dt{color:#6b594d}.ws-facts dd{margin:0;color:#2b1b14;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.app .ws-integration .ws-integration__alerta{margin:0 0 14px;padding:10px 12px;border-radius:8px;background:#fdf4e3;color:#6b4204;font-size:13px;line-height:1.5}
+.app .ws-integration-summary{margin:0 0 18px;padding:12px 16px;border-radius:10px;background:#eef4ef;color:#235a34;font-size:14px}.app .ws-integration-summary--alerta{background:#fdf4e3;color:#6b4204}.app .ws-integration-summary--neutro{background:#f1ede9;color:#4c3a30}
+.ws-integration-foot{margin-top:18px}
+.ws-paths{display:grid;gap:10px;margin-top:4px}
+.ws-path{display:flex;align-items:center;justify-content:space-between;gap:14px 18px;flex-wrap:wrap;padding:14px 16px;border:1px solid #ebe3da;border-radius:10px;background:#fbf9f6}
+.ws-path>div:first-child{flex:1 1 240px;min-width:0}.ws-path>div>strong{display:block;font-size:14px;color:#2b1b14}.ws-path p strong{color:#2b1b14;overflow-wrap:anywhere}
+.app .ws-integration .ws-path p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#5f4d42}
+.ws-path__acoes{display:flex;gap:8px;flex-wrap:wrap}
