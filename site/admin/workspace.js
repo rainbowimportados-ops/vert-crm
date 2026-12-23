@@ -94,6 +94,7 @@ export function initWorkspace({supabase,getLeads,getSession,activatePanel,refres
   const CRM_URL='https://crm.institutovert.app';
   const SEGREDOS_URL=`https://supabase.com/dashboard/project/${new URL(SUPABASE_URL).hostname.split('.')[0]}/functions/secrets`;
   const ZERNIO_URL='https://zernio.com/dashboard';
+  const WINDSOR_URL='https://onboard.windsor.ai/connect?connector=instagram&next=/instagram_social/authorize';
   const fora=(href,rotulo,principal=false)=>`<a class="button${principal?'':' button--ghost'}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(rotulo)} ↗</a>`;
   const dentro=(secao,rotulo)=>`<button type="button" class="button button--ghost" data-go="${esc(secao)}">${esc(rotulo)}</button>`;
   // Todo cartão termina com os mesmos dois caminhos: reconectar e editar.
@@ -135,11 +136,11 @@ export function initWorkspace({supabase,getLeads,getSession,activatePanel,refres
       podeGerir?{texto:'Gere o QR code, leia com o celular da clínica em Aparelhos conectados e depois confira o estado.',acoes:btn('whatsapp-connect','Gerar QR code')+btn('whatsapp-status','Verificar conexão')}
         :{texto:'Sua conta não tem permissão de gestão do WhatsApp. Reconecte pelo CRM, com uma conta de gestor, em Configurações › WhatsApp.',acoes:fora(`${CRM_URL}/?config=whatsapp`,'Reconectar no CRM',true)},
       {texto:'Nome da conexão, número e instância ficam no CRM. O número que recebe os avisos e os links do site ficam aqui.',acoes:fora(`${CRM_URL}/?config=whatsapp`,'Abrir no CRM')+dentro('avisos','Avisos de lead novo')+dentro('links','Números e links do site')})}<div id="ws-whatsapp-result" role="status"></div>`;
-    const instaAviso=insta.tom==='alerta'?`<p class="ws-integration__alerta">${insta.diasParado?`Os dados não chegam há ${insta.diasParado} dias, embora a busca rode a cada 6 horas. `:''}Confira no Zernio se o perfil está conectado; perfil que não está lá não é atualizado.</p>`:'';
+    const instaAviso=insta.tom==='alerta'?`<p class="ws-integration__alerta">${insta.diasParado?`Os dados não chegam há ${insta.diasParado} dias, embora a busca rode a cada 6 horas. `:''}O site lê primeiro do Zernio e, na falta dele, do Windsor. Confira abaixo as duas conexões.</p>`:'';
     const instaCorpo=`${instaAviso}${instagram.error?'':fatos((instagram.data||[]).map(p=>[`@${p.usuario}`,p.atualizado_em?`Dados de ${date(p.atualizado_em)}`:'Ainda não sincronizado']))}${caminhos(
-      {texto:'Entre no Zernio, em Conexões, e conecte ou reconecte o perfil do Instagram com o login da conta. Os dados novos chegam na próxima busca automática, em até 6 horas.',acoes:fora(ZERNIO_URL,'Abrir o Zernio',true)},
+      {texto:'<strong>Zernio (principal):</strong> em Conexões, conecte ou reconecte o perfil com o login da conta. <strong>Windsor (reserva):</strong> autorize o perfil de novo; no plano gratuito ele só entrega dados com 1 conta conectada. Os dados novos chegam na próxima busca automática, em até 6 horas.',acoes:fora(ZERNIO_URL,'Abrir o Zernio',true)+fora(WINDSOR_URL,'Reconectar pelo Windsor')},
       {texto:'Os endereços e os @ dos dois perfis que aparecem no site e no cartão ficam em WhatsApp e contatos.',acoes:dentro('links','Editar perfis do site')+dentro('acessos','Ver Instagram e acessos')})}`;
-    root('integracoes').innerHTML=`${resumo}<div class="ws-grid">${cartao('WhatsApp',whats,'Canal de atendimento e de avisos de lead novo para a equipe.',whatsCorpo)}${cartao('Instagram',insta,'Traz os números e as publicações dos perfis para o site, pelo Zernio.',instaCorpo)}${chatgpt.html}${claude.html}</div><p class="helper ws-integration-foot">O envio de quem agendou ao Google Ads fica em <button type="button" class="ws-text-button" data-go="origens">Google Ads</button>.</p>`;
+    root('integracoes').innerHTML=`${resumo}<div class="ws-grid">${cartao('WhatsApp',whats,'Canal de atendimento e de avisos de lead novo para a equipe.',whatsCorpo)}${cartao('Instagram',insta,'Traz os números e as publicações dos perfis para o site. Lê do Zernio e usa o Windsor como reserva.',instaCorpo)}${chatgpt.html}${claude.html}</div><p class="helper ws-integration-foot">O envio de quem agendou ao Google Ads fica em <button type="button" class="ws-text-button" data-go="origens">Google Ads</button>.</p>`;
   }
   async function whatsappAction(action){
     const c=state.connection;if(!c?.id||!c.can_manage)throw new Error('Permissão de gestão do WhatsApp necessária.');

@@ -151,3 +151,93 @@ describe("publicacoesDaResposta", () => {
     expect(publicacoesDaResposta(undefined, 6)).toEqual([]);
   });
 });
+
+// ---- Windsor: a fonte de reserva.
+import {
+  bioESiteDaWindsor,
+  perfilDaWindsor,
+  publicacoesDaWindsor,
+} from "../../../supabase/functions/sincronizar-instagram/windsor";
+
+const linhaPerfil = (extra: Record<string, unknown> = {}) => ({
+  username: "dra.anitaalmeida",
+  name: " Dra. Anita Almeida ",
+  followers_count: 20364,
+  follows_count: 960,
+  media_count: 1984,
+  biography: "Lentes em resina naturais",
+  website: "https://institutovert.app/",
+  ...extra,
+});
+
+describe("perfilDaWindsor", () => {
+  it("lê o perfil pelo username exato", () => {
+    expect(perfilDaWindsor([linhaPerfil()], "dra.anitaalmeida")).toEqual({
+      usuario: "dra.anitaalmeida",
+      nome: "Dra. Anita Almeida",
+      seguidores: 20364,
+      seguindo: 960,
+      publicacoes: 1984,
+    });
+  });
+
+  it("frase de upgrade no lugar dos dados não vira perfil", () => {
+    const pausado = [{ username: "Uh-oh! These are not your real numbers", followers_count: "upgrade" }];
+    expect(perfilDaWindsor(pausado, "dra.anitaalmeida")).toBeNull();
+    expect(perfilDaWindsor([linhaPerfil({ followers_count: "upgrade" })], "dra.anitaalmeida")).toBeNull();
+    expect(perfilDaWindsor(null, "dra.anitaalmeida")).toBeNull();
+    expect(perfilDaWindsor("erro", "dra.anitaalmeida")).toBeNull();
+  });
+});
+
+describe("bioESiteDaWindsor", () => {
+  it("devolve bio e link quando o perfil veio", () => {
+    expect(bioESiteDaWindsor([linhaPerfil()], "dra.anitaalmeida")).toEqual({
+      bio: "Lentes em resina naturais",
+      site: "https://institutovert.app/",
+    });
+  });
+
+  it("sem o perfil, ou com campo vazio, não manda nada para não apagar o que está gravado", () => {
+    expect(bioESiteDaWindsor([linhaPerfil()], "institutovert.br")).toEqual({});
+    expect(bioESiteDaWindsor(null, "dra.anitaalmeida")).toEqual({});
+    expect(bioESiteDaWindsor([linhaPerfil({ biography: "  ", website: null })], "dra.anitaalmeida")).toEqual({});
+    expect(bioESiteDaWindsor([linhaPerfil({ website: "javascript:alert(1)" })], "dra.anitaalmeida")).toEqual({
+      bio: "Lentes em resina naturais",
+    });
+  });
+});
+
+describe("publicacoesDaWindsor", () => {
+  const midia = (extra: Record<string, unknown> = {}) => ({
+    username: "dra.anitaalmeida",
+    media_id: "18000000000000001",
+    media_type: "IMAGE",
+    timestamp: "2026-12-20T10:00:00+0000",
+    media_permalink: "https://www.instagram.com/p/AbCdEf/",
+    media_url: "https://cdn.exemplo/imagem.jpg",
+    media_thumbnail_url: null,
+    ...extra,
+  });
+
+  it("usa a miniatura do vídeo e a imagem da foto, só do perfil pedido", () => {
+    const lidas = publicacoesDaWindsor(
+      [
+        midia(),
+        midia({ media_id: "18000000000000002", media_type: "VIDEO", timestamp: "2026-12-22T10:00:00+0000", media_url: "https://cdn.exemplo/video.mp4", media_thumbnail_url: "https://cdn.exemplo/capa.jpg", media_permalink: "https://www.instagram.com/reel/XyZ/" }),
+        midia({ username: "institutovert.br", media_id: "18000000000000003" }),
+      ],
+      "dra.anitaalmeida",
+      6,
+    );
+    expect(lidas.map((p) => [p.id, p.capa])).toEqual([
+      ["18000000000000002", "https://cdn.exemplo/capa.jpg"],
+      ["18000000000000001", "https://cdn.exemplo/imagem.jpg"],
+    ]);
+  });
+
+  it("vídeo sem miniatura fica de fora, assim como resposta que não é lista", () => {
+    expect(publicacoesDaWindsor([midia({ media_type: "VIDEO", media_url: "https://cdn.exemplo/video.mp4" })], "dra.anitaalmeida", 6)).toEqual([]);
+    expect(publicacoesDaWindsor({ erro: "x" }, "dra.anitaalmeida", 6)).toEqual([]);
+  });
+});
