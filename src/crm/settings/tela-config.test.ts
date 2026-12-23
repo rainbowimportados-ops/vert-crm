@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { telaDeConfiguracao } from "./tela-config";
+import { loginComRetorno, telaDeConfiguracao } from "./tela-config";
 
 describe("telaDeConfiguracao", () => {
   it("aceita as telas que têm link direto", () => {
@@ -15,5 +15,18 @@ describe("telaDeConfiguracao", () => {
     expect(telaDeConfiguracao("")).toBeNull();
     expect(telaDeConfiguracao("permissions")).toBeNull();
     expect(telaDeConfiguracao("<script>")).toBeNull();
+  });
+});
+
+describe("loginComRetorno", () => {
+  it("leva o link direto para depois do login", () => {
+    expect(loginComRetorno("?config=gastos")).toBe("/login?next=%2F%3Fconfig%3Dgastos");
+    expect(loginComRetorno("?utm=x&config=whatsapp")).toBe("/login?next=%2F%3Fconfig%3Dwhatsapp");
+  });
+
+  it("sem link direto válido, vai para o login simples", () => {
+    expect(loginComRetorno("")).toBe("/login");
+    expect(loginComRetorno("?config=permissions")).toBe("/login");
+    expect(loginComRetorno("?next=//fora.com")).toBe("/login");
   });
 });

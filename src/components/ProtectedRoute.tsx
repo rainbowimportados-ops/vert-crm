@@ -1,4 +1,5 @@
 import { Navigate, useNavigate } from "react-router-dom";
+import { loginComRetorno } from "@/crm/settings/tela-config";
 import { useAuth, isOrgActive } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useModuleAccess } from "@/hooks/use-module-access";
@@ -49,7 +50,7 @@ export function ProtectedRoute({ children, requiredRole, moduleKey, requireDevel
     );
   }
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to={loginComRetorno(window.location.search)} replace />;
 
   // Antes do gate de organização: quem entrou pelo Google e ainda não foi
   // liberado NÃO pode cair no /onboarding, senão criaria a própria clínica.

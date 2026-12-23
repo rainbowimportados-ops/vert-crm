@@ -91,7 +91,7 @@ export function initWorkspace({supabase,getLeads,getSession,activatePanel,refres
   const selo=(estado)=>`<span class="ws-pill ws-pill--${estado.tom}">${esc(estado.rotulo)}</span>`;
   const fatos=(linhas)=>`<dl class="ws-facts">${linhas.filter(Boolean).map(([rotulo,valor])=>`<div><dt>${esc(rotulo)}</dt><dd>${esc(valor)}</dd></div>`).join('')}</dl>`;
   // Endereços de fora do admin usados nos caminhos de cada cartão.
-  const CRM_URL='https://vert-crm-rainbowimportadosgmailcoms-projects.vercel.app';
+  const CRM_URL='https://crm.institutovert.app';
   const SEGREDOS_URL=`https://supabase.com/dashboard/project/${new URL(SUPABASE_URL).hostname.split('.')[0]}/functions/secrets`;
   const WINDSOR_URL='https://onboard.windsor.ai/connect?connector=instagram&next=/instagram_social/authorize';
   const fora=(href,rotulo,principal=false)=>`<a class="button${principal?'':' button--ghost'}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(rotulo)} ↗</a>`;

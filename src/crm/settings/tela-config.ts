@@ -12,3 +12,13 @@ export function telaDeConfiguracao(valor: string | null | undefined): TelaDeConf
     ? (valor as TelaDeConfiguracao)
     : null;
 }
+
+/**
+ * Para onde mandar quem abriu um link direto sem estar logado: o login, levando
+ * o link em ?next= para voltar à mesma tela depois de entrar. Só repassa um
+ * ?config= válido; qualquer outro endereço cai no login simples.
+ */
+export function loginComRetorno(search: string): string {
+  const tela = telaDeConfiguracao(new URLSearchParams(search).get("config"));
+  return tela ? `/login?next=${encodeURIComponent(`/?config=${tela}`)}` : "/login";
+}
