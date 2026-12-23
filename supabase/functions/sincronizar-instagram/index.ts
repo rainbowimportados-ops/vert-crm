@@ -67,7 +67,8 @@ async function publicacoesDaZernio(chave: string, contaId: string): Promise<Publ
     const corpo = (await zernio(chave, '/analytics', {
       accountId: contaId, platform: 'instagram', source: 'external', limit: '40', page: String(pagina),
     })) as { posts?: unknown; pagination?: { pages?: unknown } }
-    if (!Array.isArray(corpo?.posts) || corpo.posts.length === 0) break
+    if (!Array.isArray(corpo?.posts)) break
+    // Página vazia no meio é normal na Zernio: quem diz que acabou é pagination.pages.
     brutas.push(...corpo.posts)
     if (publicacoesDaResposta({ posts: brutas }, POSTS_POR_PERFIL).length >= POSTS_POR_PERFIL) break
     if (pagina >= Number(corpo.pagination?.pages ?? 0)) break
