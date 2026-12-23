@@ -34,6 +34,9 @@ const BUCKET = 'digital-card-media'
 const POSTS_POR_PERFIL = 6
 const VARIACAO_MAXIMA = 0.35
 const HORAS_ENTRE_LEITURAS = 5
+// A lista da Zernio mistura stories e feed, 40 por página. Uma conta que
+// posta muitos stories pode ter poucas publicações do feed na primeira página.
+const PAGINAS_ZERNIO = 5
 
 function responder(status: number, corpo: Record<string, unknown>) {
   return new Response(JSON.stringify(corpo, null, 2), {
@@ -55,6 +58,22 @@ async function zernio(chave: string, caminho: string, parametros: Record<string,
   // O corpo de erro pode repetir o pedido; só o código sai no relatório.
   if (!r.ok) throw new Error(`Zernio HTTP ${r.status} em ${caminho}`)
   return JSON.parse(texto)
+}
+
+/** Lê páginas da Zernio até juntar as publicações do feed pedidas, ou acabar a lista. */
+async function publicacoesDaZernio(chave: string, contaId: string): Promise<PublicacaoLida[]> {
+  const brutas: unknown[] = []
+  for (let pagina = 1; pagina <= PAGINAS_ZERNIO; pagina++) {
+    const corpo = (await zernio(chave, '/analytics', {
+      accountId: contaId, platform: 'instagram', source: 'external', limit: '40', page: String(pagina),
+    })) as { posts?: unknown; pagination?: { pages?: unknown } }
+    if (!Array.isArray(corpo?.posts)) break
+    // Página vazia no meio é normal na Zernio: quem diz que acabou é pagination.pages.
+    brutas.push(...corpo.posts)
+    if (publicacoesDaResposta({ posts: brutas }, POSTS_POR_PERFIL).length >= POSTS_POR_PERFIL) break
+    if (pagina >= Number(corpo.pagination?.pages ?? 0)) break
+  }
+  return publicacoesDaResposta({ posts: brutas }, POSTS_POR_PERFIL)
 }
 
 async function windsor(chave: string, campos: string[], preset: string): Promise<unknown> {
@@ -158,8 +177,7 @@ Deno.serve(async (req) => {
     let erroPosts: string | null = null
     try {
       recentes = z
-        // Pede mais do que usa, porque os stories vêm na mesma lista e saem no filtro.
-        ? publicacoesDaResposta(await zernio(chaveZernio, '/analytics', { accountId: z.contaId, platform: 'instagram', source: 'external', limit: '40' }), POSTS_POR_PERFIL)
+        ? await publicacoesDaZernio(chaveZernio, z.contaId)
         : publicacoesDaWindsor(await midiasDaWindsor(), usuario, POSTS_POR_PERFIL)
     } catch (e) {
       erroPosts = String(e)
@@ -192,7 +210,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify(registro),
     })
     relatorio[usuario] = g.ok
-      ? { gravado: true, fonte, seguidores, posts: posts.length, ...(erroPosts ? { aviso_posts: erroPosts } : {}) }
+      ? { gravado: true, fonte, seguidores, publicacoes_lidas: recentes.length, posts: posts.length, ...(erroPosts ? { aviso_posts: erroPosts } : {}) }
       : { gravado: false, fonte, motivo: `gravacao HTTP ${g.status}`, corpo: (await g.text()).slice(0, 300) }
   }
 
