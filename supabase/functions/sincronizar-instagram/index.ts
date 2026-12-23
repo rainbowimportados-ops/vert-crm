@@ -1,26 +1,39 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { type Linha, type PerfilLido, perfisDaResposta, type PublicacaoLida, publicacoesDaResposta } from './zernio.ts'
+import { bioESiteDaWindsor, perfilDaWindsor, publicacoesDaWindsor } from './windsor.ts'
 
 /**
  * Mantém atualizados os perfis do Instagram exibidos na landing
  * (institutovert.app, seção "No Instagram"). Roda a cada 6 h pelo pg_cron.
  *
- * Para cada perfil lê da Windsor.ai: nome, seguidores, seguindo, posts, bio,
- * site e as 6 publicações mais recentes. As capas são copiadas para o Storage
- * (bucket digital-card-media, pasta instagram/<usuario>/) porque os links do
- * Instagram expiram em poucos dias.
+ * Duas fontes, nesta ordem:
+ *
+ * 1. Zernio (principal). O CRM já usa e ela fala com a Meta: seguidores,
+ *    seguindo e total de posts de cada perfil conectado lá, e as publicações
+ *    mais recentes do feed.
+ * 2. Windsor.ai (reserva). Entra para o perfil que não está conectado na
+ *    Zernio, e para a bio e o link do perfil, que a Zernio não entrega.
+ *
+ * As duas ficam ligadas de propósito: cada uma cobre a falha da outra. A
+ * Windsor pausa as leituras quando a conta passa do limite de contas do
+ * plano e a função fica meses sem dados; a Zernio só lê o perfil que foi
+ * conectado nela. Falha de uma fonte não derruba a outra.
+ *
+ * As capas são copiadas para o Storage (bucket digital-card-media, pasta
+ * instagram/<usuario>/) para não depender de link de terceiro. Bio e link só
+ * são regravados quando a Windsor devolve o perfil; senão ficam como estão.
  *
  * Regra: na dúvida, não grava. O site já mostra dados válidos; trocá-los por
  * lixo é pior do que deixá-los envelhecer algumas horas.
  */
 
+const ZERNIO = 'https://zernio.com/api/v1'
 const WINDSOR = 'https://connectors.windsor.ai/instagram'
 const PERFIS = ['institutovert.br', 'dra.anitaalmeida']
 const BUCKET = 'digital-card-media'
 const POSTS_POR_PERFIL = 6
 const VARIACAO_MAXIMA = 0.35
 const HORAS_ENTRE_LEITURAS = 5
-
-type Linha = Record<string, unknown>
 
 function responder(status: number, corpo: Record<string, unknown>) {
   return new Response(JSON.stringify(corpo, null, 2), {
@@ -29,33 +42,43 @@ function responder(status: number, corpo: Record<string, unknown>) {
   })
 }
 
-function inteiro(v: unknown): number | null {
+function inteiroGravado(v: unknown): number | null {
   const n = Number(v)
   return Number.isInteger(n) && n >= 0 ? n : null
 }
 
-async function windsor(chave: string, campos: string[], preset: string): Promise<Linha[]> {
+async function zernio(chave: string, caminho: string, parametros: Record<string, string>): Promise<unknown> {
+  const r = await fetch(`${ZERNIO}${caminho}?${new URLSearchParams(parametros)}`, {
+    headers: { Authorization: `Bearer ${chave}` },
+  })
+  const texto = await r.text()
+  // O corpo de erro pode repetir o pedido; só o código sai no relatório.
+  if (!r.ok) throw new Error(`Zernio HTTP ${r.status} em ${caminho}`)
+  return JSON.parse(texto)
+}
+
+async function windsor(chave: string, campos: string[], preset: string): Promise<unknown> {
   const p = new URLSearchParams({ api_key: chave, date_preset: preset, fields: campos.join(',') })
   const r = await fetch(`${WINDSOR}?${p}`)
   const texto = await r.text()
-  if (!r.ok) throw new Error(`Windsor HTTP ${r.status}: ${texto.slice(0, 300)}`)
-  const dados = JSON.parse(texto)?.data
-  if (!Array.isArray(dados)) throw new Error('Windsor sem campo data')
-  return dados as Linha[]
+  // O endereço leva a chave: só o código sai no relatório.
+  if (!r.ok) throw new Error(`Windsor HTTP ${r.status}`)
+  return JSON.parse(texto)?.data
 }
 
 Deno.serve(async (req) => {
-  const chaveWindsor = Deno.env.get('WINDSOR_API_KEY')
+  const chaveZernio = (Deno.env.get('ZERNIO_API_KEY') ?? '').trim().replace(/^["'`]+|["'`]+$/g, '').trim()
   const url = Deno.env.get('SUPABASE_URL')
   const servico = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  if (!chaveWindsor) return responder(500, { ok: false, etapa: 'configuracao', erro: 'WINDSOR_API_KEY nao esta nos secrets do projeto' })
+  const chaveWindsor = (Deno.env.get('WINDSOR_API_KEY') ?? '').trim()
+  if (!chaveZernio && !chaveWindsor) return responder(500, { ok: false, etapa: 'configuracao', erro: 'nem ZERNIO_API_KEY nem WINDSOR_API_KEY estao nos secrets do projeto' })
   if (!url || !servico) return responder(500, { ok: false, etapa: 'configuracao', erro: 'ambiente sem SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY' })
 
   const db = { apikey: servico, Authorization: `Bearer ${servico}`, 'Content-Type': 'application/json' }
   const forcar = req.headers.get('x-forcar') === servico
 
   // 1. Reserva atômica no banco: com a chave publicável qualquer um chama esta
-  // função, então só uma chamada por janela chega à Windsor.
+  // função, então só uma chamada por janela chega às fontes.
   if (!forcar) {
     const r = await fetch(`${url}/rest/v1/rpc/reservar_sincronizacao_instagram`, {
       method: 'POST',
@@ -78,47 +101,74 @@ Deno.serve(async (req) => {
     return responder(500, { ok: false, etapa: 'leitura', erro: String(e) })
   }
 
-  // 3. Ler da Windsor.
-  let perfis: Linha[]
-  let midias: Linha[]
-  try {
-    perfis = await windsor(chaveWindsor, ['username', 'name', 'followers_count', 'follows_count', 'media_count', 'biography', 'website'], 'last_1dT')
-    midias = await windsor(chaveWindsor, ['username', 'media_id', 'media_type', 'media_product_type', 'timestamp', 'media_permalink', 'media_url', 'media_thumbnail_url'], 'last_90dT')
-  } catch (e) {
-    return responder(502, { ok: false, etapa: 'windsor', erro: String(e) })
+  // 3. Perfis nas duas fontes. Falha de uma não interrompe: a outra pode servir.
+  const fontes: Record<string, string> = {}
+  let perfisZernio = new Map<string, PerfilLido>()
+  if (chaveZernio) {
+    try {
+      perfisZernio = perfisDaResposta(await zernio(chaveZernio, '/accounts/follower-stats', { granularity: 'daily' }), PERFIS)
+      fontes.zernio = `ok, ${perfisZernio.size} perfil(is)`
+    } catch (e) {
+      fontes.zernio = String(e)
+    }
+  } else fontes.zernio = 'sem chave'
+
+  let linhasWindsor: unknown = null
+  if (chaveWindsor) {
+    try {
+      linhasWindsor = await windsor(chaveWindsor, ['username', 'name', 'followers_count', 'follows_count', 'media_count', 'biography', 'website'], 'last_1dT')
+      const lidos = PERFIS.filter((u) => perfilDaWindsor(linhasWindsor, u)).length
+      fontes.windsor = lidos ? `ok, ${lidos} perfil(is)` : 'respondeu sem os perfis (limite do plano ou conta desconectada)'
+    } catch (e) {
+      fontes.windsor = String(e)
+    }
+  } else fontes.windsor = 'sem chave'
+
+  // As publicações da Windsor só são pedidas se algum perfil depender dela.
+  let midiasWindsor: unknown
+  async function midiasDaWindsor(): Promise<unknown> {
+    if (midiasWindsor === undefined) {
+      midiasWindsor = await windsor(chaveWindsor, ['username', 'media_id', 'media_type', 'media_product_type', 'timestamp', 'media_permalink', 'media_url', 'media_thumbnail_url'], 'last_90dT')
+    }
+    return midiasWindsor
   }
 
   const relatorio: Record<string, unknown> = {}
 
   for (const usuario of PERFIS) {
-    // A frase de upgrade da Windsor aparece no lugar dos textos quando o plano
-    // estoura; exigir o username exato barra esse caso.
-    const p = perfis.find((l) => l.username === usuario)
-    const seguidores = inteiro(p?.followers_count)
-    const seguindo = inteiro(p?.follows_count)
-    const publicacoes = inteiro(p?.media_count)
-    if (!p || !seguidores || seguindo === null || !publicacoes) {
-      relatorio[usuario] = { gravado: false, motivo: 'perfil ausente ou numeros invalidos' }
+    const z = perfisZernio.get(usuario)
+    const w = z ? null : perfilDaWindsor(linhasWindsor, usuario)
+    const p = z ?? w
+    if (!p) {
+      relatorio[usuario] = { gravado: false, motivo: 'perfil sem dados validos na Zernio e na Windsor' }
       continue
     }
-    const anterior = inteiro(atuais.get(usuario)?.seguidores)
+    const fonte = z ? 'zernio' : 'windsor'
+    const { seguidores, seguindo, publicacoes } = p
+    const anterior = inteiroGravado(atuais.get(usuario)?.seguidores)
     if (anterior && Math.abs(seguidores - anterior) / anterior > VARIACAO_MAXIMA) {
-      relatorio[usuario] = { gravado: false, motivo: 'variacao implausivel', anterior, recebido: seguidores }
+      relatorio[usuario] = { gravado: false, fonte, motivo: 'variacao implausivel', anterior, recebido: seguidores }
       continue
     }
 
-    // 4. Publicações mais recentes, com a capa copiada para o Storage.
-    const recentes = midias
-      .filter((m) => m.username === usuario && typeof m.media_permalink === 'string')
-      .sort((a, b) => Date.parse(String(b.timestamp)) - Date.parse(String(a.timestamp)))
+    // 4. Publicações mais recentes do feed, da mesma fonte dos números, com a
+    // capa copiada para o Storage. Falha aqui não impede gravar os números:
+    // a grade anterior continua.
+    let recentes: PublicacaoLida[] = []
+    let erroPosts: string | null = null
+    try {
+      recentes = z
+        // Pede mais do que usa, porque os stories vêm na mesma lista e saem no filtro.
+        ? publicacoesDaResposta(await zernio(chaveZernio, '/analytics', { accountId: z.contaId, platform: 'instagram', source: 'external', limit: '40' }), POSTS_POR_PERFIL)
+        : publicacoesDaWindsor(await midiasDaWindsor(), usuario, POSTS_POR_PERFIL)
+    } catch (e) {
+      erroPosts = String(e)
+    }
     const posts: Linha[] = []
     for (const m of recentes) {
-      if (posts.length >= POSTS_POR_PERFIL) break
-      const origem = String(m.media_thumbnail_url || (m.media_type === 'VIDEO' || m.media_type === 'REELS' ? '' : m.media_url) || '')
-      if (!origem.startsWith('https://')) continue
-      const caminho = `instagram/${usuario}/${m.media_id}.jpg`
+      const caminho = `instagram/${usuario}/${m.id}.jpg`
       try {
-        const img = await fetch(origem)
+        const img = await fetch(m.capa)
         if (!img.ok) continue
         const envio = await fetch(`${url}/storage/v1/object/${BUCKET}/${caminho}`, {
           method: 'POST',
@@ -127,25 +177,12 @@ Deno.serve(async (req) => {
         })
         if (!envio.ok) continue
       } catch { continue }
-      posts.push({
-        id: String(m.media_id),
-        link: String(m.media_permalink),
-        imagem: `${url}/storage/v1/object/public/${BUCKET}/${caminho}`,
-        tipo: String(m.media_type || ''),
-        data: String(m.timestamp || ''),
-      })
+      posts.push({ id: m.id, link: m.link, imagem: `${url}/storage/v1/object/public/${BUCKET}/${caminho}`, tipo: m.tipo, data: m.data })
     }
 
-    const registro: Linha = {
-      usuario,
-      nome: typeof p.name === 'string' ? p.name.trim() : null,
-      seguidores,
-      seguindo,
-      publicacoes,
-      bio: typeof p.biography === 'string' ? p.biography.trim() : null,
-      site: typeof p.website === 'string' ? p.website.trim() : null,
-      atualizado_em: new Date().toISOString(),
-    }
+    // Bio e link só entram quando a Windsor devolveu o perfil; senão ficam como estão.
+    const registro: Linha = { usuario, seguidores, seguindo, publicacoes, atualizado_em: new Date().toISOString(), ...bioESiteDaWindsor(linhasWindsor, usuario) }
+    if (p.nome) registro.nome = p.nome
     // Com menos de 3 capas, mantém a grade anterior em vez de mostrar buracos.
     if (posts.length >= 3) registro.posts = posts
 
@@ -155,9 +192,9 @@ Deno.serve(async (req) => {
       body: JSON.stringify(registro),
     })
     relatorio[usuario] = g.ok
-      ? { gravado: true, seguidores, posts: posts.length }
-      : { gravado: false, motivo: `gravacao HTTP ${g.status}`, corpo: (await g.text()).slice(0, 300) }
+      ? { gravado: true, fonte, seguidores, posts: posts.length, ...(erroPosts ? { aviso_posts: erroPosts } : {}) }
+      : { gravado: false, fonte, motivo: `gravacao HTTP ${g.status}`, corpo: (await g.text()).slice(0, 300) }
   }
 
-  return responder(200, { ok: true, etapa: 'concluido', perfis: relatorio })
+  return responder(200, { ok: true, etapa: 'concluido', fontes, perfis: relatorio })
 })
