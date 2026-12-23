@@ -3,6 +3,7 @@ import './workspace.css';
 import qrcode from './vendor/qrcode.js';
 import { dayNumber } from './dashboard-model.js';
 import { AREAS, PERFIS, UNIDADES } from './permissoes.js';
+import { SUPABASE_URL } from '../lib/supabase.js';
 import { contarAtencao, dolar, estadoIA, estadoInstagram, estadoWhatsApp } from './integracoes-model.js';
 
 export const workspaceSections = {
@@ -89,8 +90,16 @@ export function initWorkspace({supabase,getLeads,getSession,activatePanel,refres
   // Aba Integrações: um cartão por canal, com o estado real e o próximo passo.
   const selo=(estado)=>`<span class="ws-pill ws-pill--${estado.tom}">${esc(estado.rotulo)}</span>`;
   const fatos=(linhas)=>`<dl class="ws-facts">${linhas.filter(Boolean).map(([rotulo,valor])=>`<div><dt>${esc(rotulo)}</dt><dd>${esc(valor)}</dd></div>`).join('')}</dl>`;
+  // Endereços de fora do admin usados nos caminhos de cada cartão.
+  const CRM_URL='https://vert-crm-rainbowimportadosgmailcoms-projects.vercel.app';
+  const SEGREDOS_URL=`https://supabase.com/dashboard/project/${new URL(SUPABASE_URL).hostname.split('.')[0]}/functions/secrets`;
+  const WINDSOR_URL='https://onboard.windsor.ai/connect?connector=instagram&next=/instagram_social/authorize';
+  const fora=(href,rotulo,principal=false)=>`<a class="button${principal?'':' button--ghost'}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(rotulo)} ↗</a>`;
+  const dentro=(secao,rotulo)=>`<button type="button" class="button button--ghost" data-go="${esc(secao)}">${esc(rotulo)}</button>`;
+  // Todo cartão termina com os mesmos dois caminhos: reconectar e editar.
+  const caminhos=(reconectar,editar)=>`<div class="ws-paths">${[['Reconectar',reconectar],['Editar a conexão',editar]].map(([titulo,c])=>`<div class="ws-path" data-caminho="${titulo==='Reconectar'?'reconectar':'editar'}"><div><strong>${titulo}</strong><p>${c.texto}</p></div><div class="ws-path__acoes">${c.acoes}</div></div>`).join('')}</div>`;
   const cartao=(nome,estado,faz,corpo)=>`<article class="ws-card ws-integration" data-integracao="${esc(nome)}"><div class="ws-integration__head"><h3>${esc(nome)}</h3>${selo(estado)}</div><p class="ws-integration__faz">${esc(faz)}</p>${corpo}</article>`;
-  function cartaoIA(nome,uso,falhou,faz,ondeAjustar,extra=[]){
+  function cartaoIA(nome,uso,falhou,faz,rotas,extra=[]){
     const estado=estadoIA(uso,falhou);
     const linhas=falhou?[]:[
       ['Respostas nos últimos 30 dias',String(uso?.chamadas_30d??0)],
@@ -102,7 +111,7 @@ export function initWorkspace({supabase,getLeads,getSession,activatePanel,refres
     ];
     const aviso=falhou?'<p class="helper">O estado desta integração ainda não está disponível neste painel.</p>'
       :estado.tom==='alerta'?`<p class="ws-integration__alerta">O ${esc(nome)} foi chamado e não devolveu resposta. O mais comum é a chave estar ausente, vencida ou sem crédito na conta do provedor.</p>`:'';
-    return {estado,html:cartao(nome,estado,faz,`${aviso}${fatos(linhas)}<p class="helper">${ondeAjustar}</p>`)};
+    return {estado,html:cartao(nome,estado,faz,`${aviso}${fatos(linhas)}${caminhos(rotas.reconectar,rotas.editar)}`)};
   }
   async function renderIntegrations(){
     const [connection,instagram,ia]=await Promise.all([supabase.rpc('site_connections_status'),supabase.from('site_instagram').select('usuario,atualizado_em').in('usuario',['institutovert.br','dra.anitaalmeida']),supabase.rpc('site_integracoes_ia')]);
@@ -112,16 +121,24 @@ export function initWorkspace({supabase,getLeads,getSession,activatePanel,refres
     const provedores=ia.data?.provedores||{},agente=ia.data?.agente;
     const chatgpt=cartaoIA('ChatGPT',provedores.chatgpt,Boolean(ia.error),
       'Classifica as conversas do WhatsApp, lê comprovantes, sugere respostas no CRM e separa as fotos de antes e depois.',
-      'Liga, desliga e ajusta em <strong>CRM › Configurações › Automação com IA</strong>. A chave da OpenAI fica guardada nos segredos do servidor e nunca aparece em tela.',
+      {reconectar:{texto:'Troque a chave da OpenAI nos segredos do servidor, no item <strong>OPENAI_API_KEY</strong>. Só quem tem acesso ao Supabase consegue; a chave nunca aparece neste painel.',acoes:fora(SEGREDOS_URL,'Abrir segredos do servidor',true)},
+       editar:{texto:'Ligue ou desligue o agente, escolha o modelo e o que ele faz sozinho, em Configurações › Automação com IA.',acoes:fora(`${CRM_URL}/?config=automations`,'Abrir no CRM')}},
       agente?[['Agente automático',agente.ligado?'Ligado':'Desligado'],['Responde sozinho ao paciente',agente.responde_sozinho?'Sim':'Não'],['Modelo escolhido',agente.modelo||'Não definido']]:[]);
     const claude=cartaoIA('Claude',provedores.claude,Boolean(ia.error),
       'Faz o copiloto de atendimento, os resumos de conversa e o resumo do dia na Central do CRM.',
-      'O teto de gasto fica em <strong>CRM › Configurações › Limite de gastos</strong>. A chave da Anthropic fica guardada nos segredos do servidor e nunca aparece em tela.');
+      {reconectar:{texto:'Troque a chave da Anthropic nos segredos do servidor, no item <strong>ANTHROPIC_API_KEY</strong>. Só quem tem acesso ao Supabase consegue; a chave nunca aparece neste painel.',acoes:fora(SEGREDOS_URL,'Abrir segredos do servidor',true)},
+       editar:{texto:'Defina o teto de gasto por dia e por mês, em Configurações › Limite de gastos.',acoes:fora(`${CRM_URL}/?config=gastos`,'Abrir no CRM')}});
     const estados=[whats,insta,chatgpt.estado,claude.estado],atencao=contarAtencao(estados),semLeitura=estados.filter(e=>e.tom==='neutro').length;
     const resumo=atencao?`<p class="ws-integration-summary ws-integration-summary--alerta" role="status"><strong>${atencao} ${atencao===1?'integração pede':'integrações pedem'} atenção.</strong> Veja o aviso em cada cartão.</p>`:semLeitura?`<p class="ws-integration-summary ws-integration-summary--neutro" role="status"><strong>Nenhum alerta.</strong> ${semLeitura===1?'Uma integração não tem':`${semLeitura} integrações não têm`} estado para mostrar.</p>`:'<p class="ws-integration-summary" role="status"><strong>Tudo funcionando.</strong> Nenhuma integração pede atenção agora.</p>';
-    const whatsCorpo=`${fatos([['Conexão',c?.name||'Nenhuma'],['Última verificação',c?.checked_at?date(c.checked_at):'Não disponível']])}${c?.id&&c.can_manage?'<p class="helper">Conecte o aparelho pelo QR code e depois confira o estado da sessão.</p><div class="ws-actions">'+btn('whatsapp-connect','Conectar WhatsApp')+btn('whatsapp-status','Verificar conexão')+'</div>':'<p class="helper">Para reconectar o aparelho, entre com uma conta que tenha permissão de gestão do WhatsApp no CRM. O acesso ao admin do site, sozinho, não dá essa permissão.</p>'}<div id="ws-whatsapp-result" role="status"></div><div class="ws-actions"><button type="button" class="button button--ghost" data-go="avisos">Configurar avisos</button><button type="button" class="button button--ghost" data-go="links">Números e links do site</button></div>`;
+    const podeGerir=Boolean(c?.id&&c.can_manage);
+    const whatsCorpo=`${fatos([['Conexão',c?.name||'Nenhuma'],['Última verificação',c?.checked_at?date(c.checked_at):'Não disponível']])}${caminhos(
+      podeGerir?{texto:'Gere o QR code, leia com o celular da clínica em Aparelhos conectados e depois confira o estado.',acoes:btn('whatsapp-connect','Gerar QR code')+btn('whatsapp-status','Verificar conexão')}
+        :{texto:'Sua conta não tem permissão de gestão do WhatsApp. Reconecte pelo CRM, com uma conta de gestor, em Configurações › WhatsApp.',acoes:fora(`${CRM_URL}/?config=whatsapp`,'Reconectar no CRM',true)},
+      {texto:'Nome da conexão, número e instância ficam no CRM. O número que recebe os avisos e os links do site ficam aqui.',acoes:fora(`${CRM_URL}/?config=whatsapp`,'Abrir no CRM')+dentro('avisos','Avisos de lead novo')+dentro('links','Números e links do site')})}<div id="ws-whatsapp-result" role="status"></div>`;
     const instaAviso=insta.tom==='alerta'?`<p class="ws-integration__alerta">${insta.diasParado?`Os dados não chegam há ${insta.diasParado} dias, embora a busca rode a cada 6 horas. `:''}A autorização no Windsor provavelmente venceu: reconecte abaixo.</p>`:'';
-    const instaCorpo=`${instaAviso}${instagram.error?'':fatos((instagram.data||[]).map(p=>[`@${p.usuario}`,p.atualizado_em?`Dados de ${date(p.atualizado_em)}`:'Ainda não sincronizado']))}<div class="ws-actions"><a class="button" href="https://onboard.windsor.ai/connect?connector=instagram&amp;next=/instagram_social/authorize" target="_blank" rel="noopener noreferrer">Conectar / reconectar Instagram ↗</a><button type="button" class="button button--ghost" data-go="acessos">Ver Instagram e acessos</button></div><p class="helper">Entre na conta Windsor do Instituto e autorize o perfil. Os dados novos aparecem na próxima busca automática, em até 6 horas.</p>`;
+    const instaCorpo=`${instaAviso}${instagram.error?'':fatos((instagram.data||[]).map(p=>[`@${p.usuario}`,p.atualizado_em?`Dados de ${date(p.atualizado_em)}`:'Ainda não sincronizado']))}${caminhos(
+      {texto:'Entre na conta Windsor do Instituto e autorize o perfil de novo. Os dados novos chegam na próxima busca automática, em até 6 horas.',acoes:fora(WINDSOR_URL,'Reconectar pelo Windsor',true)},
+      {texto:'Os endereços e os @ dos dois perfis que aparecem no site e no cartão ficam em WhatsApp e contatos.',acoes:dentro('links','Editar perfis do site')+dentro('acessos','Ver Instagram e acessos')})}`;
     root('integracoes').innerHTML=`${resumo}<div class="ws-grid">${cartao('WhatsApp',whats,'Canal de atendimento e de avisos de lead novo para a equipe.',whatsCorpo)}${cartao('Instagram',insta,'Traz os números e as publicações dos dois perfis para o site, pelo Windsor.',instaCorpo)}${chatgpt.html}${claude.html}</div><p class="helper ws-integration-foot">O envio de quem agendou ao Google Ads fica em <button type="button" class="ws-text-button" data-go="origens">Google Ads</button>.</p>`;
   }
   async function whatsappAction(action){

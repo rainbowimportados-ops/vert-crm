@@ -79,3 +79,8 @@
 .app .ws-integration .ws-integration__alerta{margin:0 0 14px;padding:10px 12px;border-radius:8px;background:#fdf4e3;color:#6b4204;font-size:13px;line-height:1.5}
 .app .ws-integration-summary{margin:0 0 18px;padding:12px 16px;border-radius:10px;background:#eef4ef;color:#235a34;font-size:14px}.app .ws-integration-summary--alerta{background:#fdf4e3;color:#6b4204}.app .ws-integration-summary--neutro{background:#f1ede9;color:#4c3a30}
 .ws-integration-foot{margin-top:18px}
+.ws-paths{display:grid;gap:10px;margin-top:4px}
+.ws-path{display:flex;align-items:center;justify-content:space-between;gap:14px 18px;flex-wrap:wrap;padding:14px 16px;border:1px solid #ebe3da;border-radius:10px;background:#fbf9f6}
+.ws-path>div:first-child{flex:1 1 240px;min-width:0}.ws-path>div>strong{display:block;font-size:14px;color:#2b1b14}.ws-path p strong{color:#2b1b14;overflow-wrap:anywhere}
+.app .ws-integration .ws-path p{margin:4px 0 0;font-size:13px;line-height:1.5;color:#5f4d42}
+.ws-path__acoes{display:flex;gap:8px;flex-wrap:wrap}
