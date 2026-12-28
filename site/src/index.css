@@ -260,7 +260,7 @@
   }
 
   .olho {
-    @apply inline-flex items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.26em] text-conteudo;
+    @apply inline-flex items-center gap-3 text-xs font-medium uppercase tracking-[0.26em] text-conteudo;
   }
 
   .olho::before {
@@ -290,7 +290,7 @@
   }
 
   .resultado-card__label {
-    @apply text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-realce-escuro;
+    @apply text-xs font-semibold uppercase tracking-[0.16em] text-realce-escuro;
   }
 
   .resultado-card--video video {
@@ -413,7 +413,7 @@
   }
 
   .comparador__rotulos {
-    @apply pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-between p-4 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-white;
+    @apply pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-between p-4 text-xs font-semibold uppercase tracking-[0.18em] text-white;
   }
 
   .comparador__rotulos span {
@@ -537,7 +537,7 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -647,23 +647,29 @@
     rgb(43 27 20 / .97) 89%, rgb(43 27 20 / 0) 100%);
 }
 /* Escolha de privacidade: duas ações equivalentes e acesso ao site em ambas. */
-/* Aviso de cookies: faixa de vidro no canto, sem cobrir a página. */
-.aviso-privacidade{position:fixed;inset:auto auto 1.25rem 1.25rem;z-index:55;width:min(calc(100% - 2.5rem),25rem);margin:0;padding:0;border:1px solid rgb(var(--cor-borda-forte));border-radius:1.25rem;background:rgb(var(--cor-superficie)/.94);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);color:rgb(var(--cor-conteudo));box-shadow:0 24px 60px -24px rgb(24 15 10/.45)}
+/* Aviso de cookies: faixa de vidro baixa, que não cobre botão nem selo da primeira tela. */
+.aviso-privacidade{position:fixed;inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom)) .75rem;z-index:55;width:auto;margin:0;padding:0;border:1px solid rgb(var(--cor-borda-forte));border-radius:1.25rem;background:rgb(var(--cor-superficie)/.94);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);color:rgb(var(--cor-conteudo));box-shadow:0 24px 60px -24px rgb(24 15 10/.45)}
 .aviso-privacidade[open]{animation:aviso-sobe 420ms cubic-bezier(.2,.7,.2,1) both}
 @keyframes aviso-sobe{from{opacity:0;transform:translateY(12px)}}
-.aviso-privacidade__corpo{padding:1.1rem 1.2rem 1.05rem}
-.aviso-privacidade__detalhes{margin-top:.4rem;font-size:.75rem;line-height:1.55;color:rgb(var(--cor-conteudo-suave))}
-.aviso-privacidade__detalhes summary{display:inline-block;min-height:28px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+/* O título continua no aviso para leitores de tela; o texto ao lado já diz do que se trata. */
+.aviso-privacidade h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Celular e tablet: texto em cima; "Saiba mais" e as duas ações na mesma linha. */
+.aviso-privacidade__corpo{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .35rem;padding:.6rem .9rem .5rem}
+.aviso-privacidade__texto{display:contents}
+.aviso-privacidade__texto>p{flex:0 0 100%;margin:0;font-size:.78rem;line-height:1.45}
+.aviso-privacidade__detalhes{flex:0 0 auto;margin:0;font-size:.75rem;line-height:1.55;color:rgb(var(--cor-conteudo-suave))}
+.aviso-privacidade__detalhes[open]{flex:0 0 100%}
+.aviso-privacidade__detalhes summary{display:inline-flex;align-items:center;min-height:28px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .aviso-privacidade__detalhes p{margin-top:.25rem}
-.aviso-privacidade__acoes{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.6rem;margin-top:.8rem}
+.aviso-privacidade__acoes{display:grid;grid-template-columns:auto auto;align-items:center;gap:.35rem;margin:0 0 0 auto}
 .aviso-privacidade__acoes button{min-height:44px;cursor:pointer}
-.aviso-privacidade__autorizar{padding:.5rem 1.6rem;border:1px solid rgb(var(--cor-marca-forte));border-radius:.8rem;background:rgb(var(--cor-marca-forte));color:rgb(var(--cor-conteudo-inverso));font-size:.875rem;font-weight:600}
+.aviso-privacidade__autorizar{padding:.5rem 1rem;border:1px solid rgb(var(--cor-marca-forte));border-radius:.8rem;background:rgb(var(--cor-marca-forte));color:rgb(var(--cor-conteudo-inverso));font-size:.875rem;font-weight:600}
 .aviso-privacidade__recusar{padding:.5rem .25rem;border:0;background:transparent;color:rgb(var(--cor-conteudo));font-size:.8125rem;font-weight:500;text-align:left;text-decoration:underline;text-underline-offset:4px}
 .aviso-privacidade__acoes button:focus-visible{outline:3px solid rgb(var(--cor-marca-forte));outline-offset:3px}
-/* Celular: baixo o bastante para não cobrir o botão de agendar da primeira tela. */
-@media(max-width:640px){.aviso-privacidade{inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom)) .75rem;width:auto}.aviso-privacidade__corpo{padding:.8rem 1rem .75rem}.aviso-privacidade h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.aviso-privacidade__texto>p{margin-top:0;font-size:.78rem;line-height:1.5}.aviso-privacidade__detalhes{margin-top:.15rem}.aviso-privacidade__acoes{margin-top:.45rem}}
-/* Computador: faixa baixa e centralizada, que deixa o conteúdo da primeira tela à vista. */
-@media(min-width:1024px){.aviso-privacidade{inset:auto 0 1.25rem 0;width:min(calc(100% - 4rem),60rem);margin-inline:auto}.aviso-privacidade__corpo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.5rem;padding:1rem 1.25rem 1rem 1.5rem}.aviso-privacidade__acoes{margin-top:0;grid-template-columns:auto auto;gap:1.1rem}}
+/* Computador: uma linha só, no espaço livre do rodapé da primeira tela, à esquerda de "Nossas unidades". */
+@media(min-width:1024px){.aviso-privacidade{--aviso-lado:max(1.25rem,calc((100% - 76rem)/2));inset:auto calc(var(--aviso-lado) + 15.5rem) 1.25rem var(--aviso-lado)}.aviso-privacidade__corpo{flex-wrap:nowrap;gap:1.25rem;padding:.65rem 1rem .65rem 1.25rem}.aviso-privacidade__texto{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:1rem}.aviso-privacidade__texto>p{font-size:.8125rem;line-height:1.5}.aviso-privacidade__detalhes[open]{grid-column:1/-1}.aviso-privacidade__acoes{flex:none;gap:1rem}.aviso-privacidade__autorizar{padding:.5rem 1.6rem}}
+/* Telas largas: o título volta a aparecer, numa linha acima do texto. */
+@media(min-width:1280px){.aviso-privacidade{--aviso-lado:max(2rem,calc((100% - 76rem)/2))}.aviso-privacidade h2{position:static;width:auto;height:auto;overflow:visible;clip-path:none;grid-column:1/-1;font-size:1.0625rem;line-height:1.25}}
 @media(prefers-reduced-motion:reduce){.aviso-privacidade[open]{animation:none}}
 
 .captura__principal {

@@ -34,7 +34,7 @@
 
 /* Comparador no estilo editorial: rótulos, divisor e controles de vidro sobre a foto. */
 .sorriso-rotulos{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
-.sorriso-rotulos span{padding:5px 10px;border:1px solid rgb(255 255 255/.22);border-radius:999px;background:rgb(43 27 20/.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:.61rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase}
+.sorriso-rotulos span{padding:5px 10px;border:1px solid rgb(255 255 255/.22);border-radius:999px;background:rgb(43 27 20/.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:.75rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase}
 .sorriso-divisor{position:absolute;top:0;bottom:0;width:2px;background:rgb(255 255 255/.92);transform:translateX(-50%);pointer-events:none;z-index:2;box-shadow:0 0 12px rgb(0 0 0/.18)}
 .sorriso-divisor span{position:absolute;top:45%;left:50%;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgb(255 255 255/.7);border-radius:50%;transform:translate(-50%,-50%);background:rgb(255 255 255/.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgb(var(--cor-conteudo));box-shadow:0 6px 18px rgb(0 0 0/.18);font-size:1.05rem;letter-spacing:.1em}
 .sorriso-barra{display:flex;gap:2px;width:max-content;max-width:100%;margin:.75rem auto 0;padding:4px;border:1px solid rgb(var(--cor-borda-forte));border-radius:999px;background:rgb(var(--cor-superficie));cursor:default}
@@ -47,7 +47,7 @@
 .sorriso-barra .rotulo-curto{display:none}
 @container (max-width:620px){
   .sorriso-rotulos{inset:9px 9px auto}
-  .sorriso-rotulos span{padding:4px 8px;font-size:.56rem}
+  .sorriso-rotulos span{padding:4px 8px;font-size:.75rem}
 }
 .sorriso-card .sorriso-janela{border-radius:0;box-shadow:none}
 .rosto-janela{aspect-ratio:4/5;cursor:ew-resize}
@@ -96,7 +96,7 @@
 .sorriso-ampliado__palco{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:.75rem;height:100%;padding:max(.75rem,env(safe-area-inset-top)) 1rem max(.9rem,env(safe-area-inset-bottom))}
 .sorriso-ampliado__fechar{justify-self:end;display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.4rem .9rem .4rem .7rem;border:1px solid rgb(255 255 255/.22);border-radius:999px;background:rgb(255 255 255/.08);color:#fff;font-size:.8125rem;cursor:pointer}
 .sorriso-ampliado__fechar:hover{background:rgb(255 255 255/.16)}
-.sorriso-ampliado__dica{max-width:34rem;margin:0;color:rgb(255 255 255/.62);font-size:.72rem;line-height:1.5;text-align:center}
+.sorriso-ampliado__dica{max-width:34rem;margin:0;color:rgb(255 255 255/.62);font-size:.75rem;line-height:1.5;text-align:center}
 .sorriso-ampliado .sorriso-comparador--amplo{--altura-max:calc(100dvh - 13.5rem);margin:0}
 .sorriso-ampliado .sorriso-janela{box-shadow:0 40px 90px -40px rgb(0 0 0/.8)}
 .sorriso-ampliado .sorriso-barra{border-color:rgb(255 255 255/.2);background:rgb(255 255 255/.08)}

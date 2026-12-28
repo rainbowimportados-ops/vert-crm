@@ -1,8 +1,14 @@
 import { etapas } from '../config/site'
+import { useConteudo } from '../lib/ConteudoContexto'
+import { BotaoWhatsApp } from './CTA'
 import { Reveal } from './Reveal'
+
+// Mesma mensagem dos outros botões de agendar da página.
+const MENSAGEM = 'Olá! Vim pelo site e gostaria de agendar uma avaliação.'
 
 /** Linha do tempo: horizontal no computador, vertical no celular (sem carrossel cortado). */
 export function Etapas() {
+  const { clinica } = useConteudo()
   return (
     <section id="como-funciona" className="secao">
       <div className="container-vert">
@@ -23,6 +29,18 @@ export function Etapas() {
             </Reveal>
           ))}
         </ol>
+
+        <div className="mt-8 sm:mt-12">
+          <BotaoWhatsApp
+            rastreio="etapas_agendar"
+            intencao="avaliacao"
+            numero={clinica.whatsappComercial}
+            mensagem={MENSAGEM}
+            icone="seta"
+          >
+            Agendar avaliação
+          </BotaoWhatsApp>
+        </div>
       </div>
     </section>
   )
