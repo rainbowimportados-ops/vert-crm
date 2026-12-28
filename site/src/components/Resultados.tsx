@@ -8,10 +8,13 @@ import { camadaDe } from '../lib/casos'
 import { useConteudo } from '../lib/ConteudoContexto'
 import { CreditosMidiaPaciente, MarcaMidiaPaciente } from './MarcaMidiaPaciente'
 import { Reveal } from './Reveal'
+import { BotaoWhatsApp } from './CTA'
+
+const MENSAGEM = 'Olá! Vim pelo site e gostaria de agendar uma avaliação.'
 
 export function Resultados() {
   // Caso publicado pelo painel (aba Casos); sem ele, as fotos fixas do site.
-  const { resultados: campanha } = useConteudo()
+  const { resultados: campanha, clinica } = useConteudo()
   return (
     <section id="resultados" className="secao resultados-cenario" aria-labelledby="resultados-titulo">
       <span id="sorrisos" className="block scroll-mt-24" />
@@ -38,20 +41,19 @@ export function Resultados() {
               <p className="lead mt-3">
                 Histórias que comprovam o que fazemos. Fotografias originais dos nossos pacientes, sem simulação do resultado.
               </p>
-              <p className="olho-linha mt-[clamp(1.25rem,4svh,2.25rem)]">Caso em destaque</p>
-              <h3 className="mt-3 font-display text-[clamp(1.6rem,1.2rem+1.4vw,2.2rem)] font-light leading-tight text-conteudo">O sorriso que muda o rosto inteiro.</h3>
+              <h3 className="mt-[clamp(1.25rem,4svh,2.25rem)] font-display text-[clamp(1.6rem,1.2rem+1.4vw,2.2rem)] font-light leading-tight text-conteudo">O sorriso que muda o rosto inteiro.</h3>
               <p className="mt-2 text-sm leading-relaxed text-conteudo-suave">
-                Mesma paciente, antes e depois do tratamento. Fotografia original, sem retoque do resultado.
+                Mesma paciente, antes e depois do tratamento.
               </p>
             </div>
           </article>
         </Reveal>
 
-        <Reveal className="mt-[clamp(2.5rem,8svh,4.5rem)]">
+        <Reveal className="mt-[clamp(1.5rem,5svh,2.75rem)]">
           <CasoCompleto />
         </Reveal>
 
-        <Reveal variante="imagem" className="mt-[clamp(2.5rem,8svh,4.5rem)]">
+        <Reveal variante="imagem" className="mt-[clamp(1.5rem,5svh,2.75rem)]">
           <figure className="tratamento-card grid overflow-hidden rounded-[1.5rem] border border-white/70 md:grid-cols-[0.6fr_1.4fr] md:items-center">
             <div className="midia-paciente__video">
               <VideoCameraLenta
@@ -75,6 +77,18 @@ export function Resultados() {
           necessidades de cada paciente.
         </p>
         <CreditosMidiaPaciente className="resultados-cenario__creditos" />
+
+        <div className="mt-[clamp(1.5rem,5svh,2.5rem)]">
+          <BotaoWhatsApp
+            rastreio="resultados_agendar"
+            intencao="avaliacao"
+            numero={clinica.whatsappComercial}
+            mensagem={MENSAGEM}
+            icone="seta"
+          >
+            Agendar avaliação
+          </BotaoWhatsApp>
+        </div>
       </div>
     </section>
   )
